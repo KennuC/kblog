@@ -1,7 +1,7 @@
 const LIGHTBOX_SELECTOR = "article img"
 
 function applyLazyLoading(): void {
-  const imgs = Array.from(document.querySelectorAll(LIGHTBOX_SELECTOR))
+  const imgs = Array.from(document.querySelectorAll<HTMLImageElement>(LIGHTBOX_SELECTOR))
   imgs.forEach((img, i) => {
     if (i === 0) {
       img.setAttribute("fetchpriority", "high")

@@ -1,5 +1,5 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
-import * as ExternalPlugin from "./.quartz/plugins";
+import * as ExternalPlugin from "./.quartz/plugins"
 
 ExternalPlugin.RecentNotes({
   title: "Recent Writeups",
@@ -8,18 +8,17 @@ ExternalPlugin.RecentNotes({
   linkToMore: false,
   hideTagPages: true,
   hideFolderPages: true,
-  filter: (f) => f.slug !== "404" && f.frontmatter?.title !== "Not Found",
-});
+  filter: (f: { slug?: string; frontmatter?: { title?: string } }) =>
+    f.slug !== "404" && f.frontmatter?.title !== "Not Found",
+})
 
 ExternalPlugin.Explorer({
   folderDefaultState: "open",
   folderClickBehavior: "link",
   useSavedState: true,
-  filterFn: (node) =>
-    node.slugSegment !== "404" &&
-    node.slugSegment !== "assets" &&
-    node.slugSegment !== "tags",
-});
+  filterFn: (node: { slugSegment?: string }) =>
+    node.slugSegment !== "404" && node.slugSegment !== "assets" && node.slugSegment !== "tags",
+})
 
 const config = await loadQuartzConfig()
 export default config
