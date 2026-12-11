@@ -6,13 +6,9 @@ The plan is in `BUILD.md` (read the preamble and your session only); history is 
 ## Content flow
 
 The vault folder `C:\Users\Admin\Documents\OffSecDB\Blog` (WSL: `/mnt/c/Users/Admin/Documents/OffSecDB/Blog`)
-is the source of truth. `content/` holds what the site is built from. From Session 2, `npm run sync`
-generates it from the vault, and it is never hand-edited.
-
-## Danger: the `content` link
-
-While `test -L content` succeeds, `content` points straight into the vault. Never delete, clean,
-restore or check out anything through it. Git shows `content/` files as deleted: leave that alone.
+is the source of truth. `npm run sync` (`scripts/sync-content.mjs`) generates `content/` from it:
+never hand-edit `content/`, commit it after a sync, and never turn it back into a link or junction.
+`npm run dev` previews with live sync; `npm run publish` commits `content/` and asks before pushing.
 
 ## Vault rules
 

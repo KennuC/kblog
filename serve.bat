@@ -1,5 +1,1 @@
-@echo off
-cd C:\Users\Admin\my-blog
-start http://localhost:8080
-npx quartz build --serve
-pause
+@cd /d "%~dp0" && start "" http://localhost:8080 && call npm run dev & pause

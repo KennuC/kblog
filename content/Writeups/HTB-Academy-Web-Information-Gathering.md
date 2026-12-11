@@ -15,7 +15,7 @@ whois inlanefreight.com
 
 The Registrar IANA ID is `468`
 
-![[Pasted image 20260805175050.png]]
+![[Pasted image 20260805175050.webp]]
 *whois query identifying the IANA ID as 468*
 
 # Question 2
@@ -30,7 +30,7 @@ echo "154.57.164.75" inlanefreight.htb | sudo tee -a /etc/hosts
 
 Visiting the page shows a page with just plain text
 
-![[Pasted image 20260805230601.png]]
+![[Pasted image 20260805230601.webp]]
 *Main page of inlanefreight.htb:30352*
 
 Perform web server request for header and banner on `inlanefreight.htb`, revealing the server software as `nginx`.
@@ -39,7 +39,7 @@ Perform web server request for header and banner on `inlanefreight.htb`, reveali
 curl -IL http://inlanefreight.htb:30352
 ```
 
-![[Pasted image 20260805224729.png]]
+![[Pasted image 20260805224729.webp]]
 *Web header and banner response revealing server software as nginx*
 
 # Question 3
@@ -62,7 +62,7 @@ ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -u h
 
 This discovers the subdomain `web1337`
 
-![[Pasted image 20260805225832.png]]
+![[Pasted image 20260805225832.webp]]
 *Subdomain enumeration tool `ffuf` discovers  subdomain `web1337`*
 
 Add this subdomain to `/etc/hosts`
@@ -73,7 +73,7 @@ echo "154.57.164.75" web1337.inlanefreight.htb | sudo tee -a /etc/hosts
 
 Visiting this subdomain shows page with plain text
 
-![[Pasted image 20260805230728.png]]
+![[Pasted image 20260805230728.webp]]
 *Main page of web1337.inlanefreight.htb:30352*
 
 Perform directory enumeration on the discovered subdomain. This reveals `robots.txt`
@@ -82,7 +82,7 @@ Perform directory enumeration on the discovered subdomain. This reveals `robots.
 gobuster dir -u http://web1337.inlanefreight.htb:30352/ -w /usr/share/seclists/Discovery/Web-Content/common.txt
 ```
 
-![[Pasted image 20260805231004.png]]
+![[Pasted image 20260805231004.webp]]
 *Directory enumeration reveals robots.txt*
 
 Visiting `http://web1337.inlanefreight.htb:30352/robots.txt` reveals hidden path to `/admin_h1dd3n`.
@@ -97,7 +97,7 @@ Disallow: /admin_h1dd3n
 
 Visiting `http://web1337.inlanefreight.htb:30352/robots.txt` shows the API key
 
-![[Pasted image 20260805232206.png]]
+![[Pasted image 20260805232206.webp]]
 *API key found in hidden admin directory*
 
 # Question 4
@@ -122,7 +122,7 @@ ffuf -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt -u h
 
 This found `dev`
 
-![[Pasted image 20260805233317.png]]
+![[Pasted image 20260805233317.webp]]
 *Subdomain enumeration tool `ffuf` discovers  subdomain `dev`*
 
 Add this subdomain to `/etc/hosts`
@@ -133,7 +133,7 @@ echo "154.57.164.75 dev.web1337.inlanefreight.htb" | sudo tee -a /etc/hosts
 
 Visiting `http://dev.web1337.inlanefreight.htb:30352/` shows a page with link to another page, clicking the link leads to another page.
 
-![[Pasted image 20260805233504.png]]
+![[Pasted image 20260805233504.webp]]
 *Main page of dev.web1337.inlanefreight.htb:30352*
 
 Use a web crawler to navigate the pages
@@ -148,7 +148,7 @@ This outputs a `results.json` file to view, which discovers an email address `13
 cat results.json
 ```
 
-![[Pasted image 20260805235636.png]]
+![[Pasted image 20260805235636.webp]]
 *Web crawler result finding email*
 
 # Question 5
@@ -157,5 +157,5 @@ cat results.json
 
 The same `results.json` also reveals a comment on a page by the developer of the future API key
 
-![[Pasted image 20260805235636.png]]
+![[Pasted image 20260805235636.webp]]
 *Web crawler result finding comment left by developers on future API key*

@@ -82,3 +82,30 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** easy — small mechanical fixes and a fact-based instructions file.
 - **Model:** sonnet · **Effort:** low · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 2: Sync pipeline replaces the vault link
+- **Goal:** Replace the `content` link with a generated folder. A sync script copies only published pages and the images they embed (as WebP), and the user gets one-command `dev` and `publish` flows.
+- **Inputs:** `publish.bat`, `serve.bat`, `package.json`, `.gitignore`, `.prettierignore`, `quartz.config.yaml` (`ignorePatterns`), vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/`
+- **Tasks:**
+  - [x] Write `scripts/sync-content.mjs` for Windows Node (`sharp` and `chokidar` are already dependencies):
+    - Read the vault path from `KBLOG_VAULT`, defaulting to `C:\Users\Admin\Documents\OffSecDB\Blog`.
+    - Copy every `.md` without `draft: true`.
+    - Copy only the images those pages embed (`![[x]]`, `![](x)`), converted to WebP, and rewrite the embeds to match.
+    - Remove stale files inside `content/` only.
+    - Print added, updated and removed files; fail on missing images.
+  - [x] Guards: abort if `content` is a symlink or junction, or resolves outside the repo; never write to the vault. Pick a WebP quality that keeps terminal text crisp.
+  - [x] Remove the link itself (`unlink content` in WSL; never `rm -r`), then run the sync. Prove the vault is unchanged by comparing its file list and mtimes before and after.
+  - [x] Add npm scripts:
+    - `sync`;
+    - `dev`: sync in watch mode plus `quartz build --serve`;
+    - `publish`: sync → verify → commit with a message listing changed posts → push the current branch after a y/N prompt.
+
+    Make `serve.bat` and `publish.bat` one-line wrappers around these, and add `content` to `.prettierignore`.
+- **Acceptance:**
+  - A second `cmd.exe /c "npm run sync"` reports no changes.
+  - `content/` has no drafts (no `Shells-&-Payloads`) and no `.png`.
+  - After a build, every `<img src>` in `public/**/*.html` exists.
+  - The vault is unchanged and `npm run verify` passes.
+- **Difficulty:** medium — plain file I/O, but deletion logic next to the user's vault must be airtight.
+- **Model:** sonnet · **Effort:** high · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]
