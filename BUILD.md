@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,29 +39,6 @@ Done: 1, 2. (run-session adds session numbers here; finished write-ups move to d
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 3: Custom-code architecture: `kblog/` loaded from `quartz.ts`
-- **Goal:** Move every customisation out of Quartz core into an in-repo `kblog/` folder loaded from `quartz.ts`, and fix the caption and script hacks along the way.
-- **Inputs:** `quartz.ts`, `quartz/plugins/loader/config-loader.ts` (`loadQuartzConfig`, `loadQuartzLayout`), `quartz/plugins/emitters/componentResources.ts`, `quartz/components/scripts/lightbox.inline.ts`, `quartz/components/scripts/code-language.inline.ts`, `quartz/components/scripts/popover.inline.ts`, `quartz/styles/custom.scss`, `tsconfig.json`, `docs/layout.md`, `docs/advanced/creating components.md`
-- **Tasks:**
-  - [ ] Spike: add an invisible `kblog/components/SiteScripts.tsx` through `loadQuartzLayout` overrides and confirm its `css` and `afterDOMLoaded` ship in the build.
-    - If they don't, fall back to a local plugin (`npx quartz plugin add ./kblog`). `quartz.lock.json` then stores an absolute path, so note the CI link step Session 11 will need.
-    - Log the choice in Decisions.
-  - [ ] Port the lightbox and the code label/copy into `kblog/`:
-    - run them on Quartz's `nav` event instead of body-wide MutationObservers;
-    - make the lightbox keyboard-accessible (focusable trigger, Esc closes, focus returns);
-    - keep one copy control per code block.
-  - [ ] Add `kblog/transformers/figure-captions.ts`, a rehype transformer appended to `config.plugins.transformers` in `quartz.ts`. An image followed by an italic-only line becomes `<figure>` + `<figcaption>`, and the caption fills an empty `alt`. Delete the global `em { display: block }` rule.
-  - [ ] Restore core with `git checkout 9cf87ff -- quartz/plugins/emitters/componentResources.ts quartz/components/scripts/popover.inline.ts`, and delete the two added scripts. Sidebar links get `data-no-popover="true"` in Session 7.
-  - [ ] Add `kblog/**` to `tsconfig.json`.
-- **Acceptance:**
-  - `npm run verify` passes.
-  - `git diff 9cf87ff -- quartz ':!quartz/styles/custom.scss'` is empty.
-  - Built writeup HTML has `<figcaption>` for captioned screenshots.
-  - Lightbox and copy still work after SPA navigation (check in a browser, or ask the user).
-- **Difficulty:** hard — Quartz v5's loader internals are new and thinly documented, and the fallback changes CI.
-- **Model:** opus · **Effort:** high · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 4: Content schema, validator and post template
 - **Goal:** Define writeup frontmatter once, enforce it and the HTB methodology rules both at sync time and in `verify`, and give the user a matching Obsidian template.
@@ -239,3 +216,9 @@ Done: 1, 2. (run-session adds session numbers here; finished write-ups move to d
   - Only body embeds (`![[x]]`, `![](x)`) are copied. Frontmatter image fields (cover, socialImage) are not: a session that adds one must extend the sync. Local `<img>` tags fail the sync.
   - `publish` commits only `content/`. The live site gets no new posts until Session 11 merges into `v5` (`v5` no longer has a vault link on this machine).
   - Local builds warn "couldn't find git repository" (repo folder ownership), so local modified dates come from the filesystem.
+- **Session 3 (2026-12-11):** custom code lives in `kblog/`, wired by `applyKblog(config)` (`kblog/index.ts`) from `quartz.ts`. Core is back at upstream (`git diff 9cf87ff -- quartz ':!quartz/styles/custom.scss'` is empty).
+  - Spike result: overrides passed to `loadQuartzLayout()` in `quartz.ts` never reach the build (the page dispatcher is built inside `loadQuartzConfig()` from its own layout call; the `layout` export is unused). No local plugin either, so Session 11 needs no CI link step. Instead `KblogResources` (`kblog/emitters/site-resources.ts`) is an emitter that writes nothing and lists components in `getQuartzComponents()`; their `css`/`afterDOMLoaded` ship on every page. Add future site-wide scripts there; a component that renders visible markup still needs a layout slot.
+  - `kblog/components/SiteScripts.tsx` ships `scripts/lightbox.inline.ts` and `scripts/code-label.inline.ts` (both run on Quartz `nav`; code label also on `render`) and `styles/site-scripts.scss`. Component CSS sits in `@layer quartz-base`, so `custom.scss` overrides it.
+  - Lightbox: article images not inside links get `role="button"`, `tabindex=0`; dialog with a close button, Esc/click close, Tab trapped, focus returns, closes on `prenav`. Code label is a `<button class="code-lang-label">` that copies; the syntax-highlighting plugin's button is off (`clipboard: false` in `quartz.config.yaml`); mermaid blocks are skipped.
+  - Transformers appended after the yaml plugins: `FigureCaptions` (image(s) + italic-only line, same or next paragraph, splits surrounding text into its own `<p>`; fills empty alt; tests in `kblog/transformers/figure-captions.test.ts`, run by `npm run test`) and `ImageLoading` (first image `fetchpriority=high`, rest `loading=lazy`, all `decoding=async`). Global `em { display: block }` is gone.
+  - Popover sidebar filter is gone with the core restore: sidebar links show popovers again until Session 7 adds `data-no-popover="true"`. Uncaptioned images (post banners, a few screenshots) still have empty alt: Session 5 content.

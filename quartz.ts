@@ -1,5 +1,6 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
 import * as ExternalPlugin from "./.quartz/plugins"
+import { applyKblog } from "./kblog"
 
 ExternalPlugin.RecentNotes({
   title: "Recent Writeups",
@@ -20,6 +21,6 @@ ExternalPlugin.Explorer({
     node.slugSegment !== "404" && node.slugSegment !== "assets" && node.slugSegment !== "tags",
 })
 
-const config = await loadQuartzConfig()
+const config = applyKblog(await loadQuartzConfig())
 export default config
 export const layout = await loadQuartzLayout()

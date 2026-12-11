@@ -109,3 +109,26 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — plain file I/O, but deletion logic next to the user's vault must be airtight.
 - **Model:** sonnet · **Effort:** high · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 3: Custom-code architecture: `kblog/` loaded from `quartz.ts`
+- **Goal:** Move every customisation out of Quartz core into an in-repo `kblog/` folder loaded from `quartz.ts`, and fix the caption and script hacks along the way.
+- **Inputs:** `quartz.ts`, `quartz/plugins/loader/config-loader.ts` (`loadQuartzConfig`, `loadQuartzLayout`), `quartz/plugins/emitters/componentResources.ts`, `quartz/components/scripts/lightbox.inline.ts`, `quartz/components/scripts/code-language.inline.ts`, `quartz/components/scripts/popover.inline.ts`, `quartz/styles/custom.scss`, `tsconfig.json`, `docs/layout.md`, `docs/advanced/creating components.md`
+- **Tasks:**
+  - [x] Spike: add an invisible `kblog/components/SiteScripts.tsx` through `loadQuartzLayout` overrides and confirm its `css` and `afterDOMLoaded` ship in the build.
+    - If they don't, fall back to a local plugin (`npx quartz plugin add ./kblog`). `quartz.lock.json` then stores an absolute path, so note the CI link step Session 11 will need.
+    - Log the choice in Decisions.
+  - [x] Port the lightbox and the code label/copy into `kblog/`:
+    - run them on Quartz's `nav` event instead of body-wide MutationObservers;
+    - make the lightbox keyboard-accessible (focusable trigger, Esc closes, focus returns);
+    - keep one copy control per code block.
+  - [x] Add `kblog/transformers/figure-captions.ts`, a rehype transformer appended to `config.plugins.transformers` in `quartz.ts`. An image followed by an italic-only line becomes `<figure>` + `<figcaption>`, and the caption fills an empty `alt`. Delete the global `em { display: block }` rule.
+  - [x] Restore core with `git checkout 9cf87ff -- quartz/plugins/emitters/componentResources.ts quartz/components/scripts/popover.inline.ts`, and delete the two added scripts. Sidebar links get `data-no-popover="true"` in Session 7.
+  - [x] Add `kblog/**` to `tsconfig.json`.
+- **Acceptance:**
+  - `npm run verify` passes.
+  - `git diff 9cf87ff -- quartz ':!quartz/styles/custom.scss'` is empty.
+  - Built writeup HTML has `<figcaption>` for captioned screenshots.
+  - Lightbox and copy still work after SPA navigation (check in a browser, or ask the user).
+- **Difficulty:** hard — Quartz v5's loader internals are new and thinly documented, and the fallback changes CI.
+- **Model:** opus · **Effort:** high · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

@@ -433,7 +433,8 @@ pre {
   padding: 1rem;
 }
 
-// Language label + copy button (Obsidian-style: faint text center-right, hover -> copy)
+// Language label + copy button (kblog/components/scripts/code-label.inline.ts):
+// faint text center-right, hover -> copy
 .code-lang-label {
   position: absolute;
   top: 50%;
@@ -500,17 +501,6 @@ strong {
 ::selection {
   background: #39ff14;
   color: #161618;
-}
-
-em {
-  display: block;
-  text-align: center;
-  font-style: italic;
-  color: #ebebec;
-  font-size: 0.9em;
-  margin-top: 0.5em;
-  margin-bottom: 1em;
-  opacity: 0.8;
 }
 
 // ============================================================================
@@ -874,12 +864,11 @@ article {
 }
 
 // ============================================================================
-// Image Polish (styling + lightbox)
+// Image Polish (lightbox behaviour and layout live in kblog/components/styles)
 // ============================================================================
 article img {
   border: 1px solid #263831;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-  cursor: zoom-in;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease,
@@ -891,46 +880,4 @@ article img:hover {
   box-shadow:
     0 6px 24px rgba(0, 0, 0, 0.55),
     0 0 14px rgba(57, 255, 20, 0.12);
-}
-
-.lightbox-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(4, 6, 14, 0.88);
-  backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  cursor: zoom-out;
-}
-
-.lightbox-frame {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6em;
-}
-
-.lightbox-image {
-  max-width: 95vw;
-  max-height: 92vh;
-  object-fit: contain;
-  border: 1px solid #263831;
-  border-radius: 6px;
-  box-shadow:
-    0 0 0 1px rgba(57, 255, 20, 0.15),
-    0 12px 48px rgba(0, 0, 0, 0.8);
-}
-
-.lightbox-frame figcaption {
-  font-family: var(--codeFont, monospace);
-  font-size: 0.8em;
-  color: #8a8a8a;
-}
-
-body.lightbox-open {
-  overflow: hidden;
 }

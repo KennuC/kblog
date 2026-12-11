@@ -26,6 +26,7 @@ Check everything with `cmd.exe /c "npm run verify"`.
 
 Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`,
 `quartz/static/` and `kblog/`. Other Quartz core files follow upstream `9cf87ff`.
+Site code goes in `kblog/`, wired by `applyKblog()` in `quartz.ts`; site-wide scripts/CSS ship as components listed in the `KblogResources` emitter (layout overrides in `quartz.ts` never reach the build).
 
 ## Git
 
