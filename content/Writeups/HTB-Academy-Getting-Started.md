@@ -2,6 +2,7 @@
 title: "HTB Academy: Getting Started"
 date: 2026-07-01
 draft: false
+featured: true
 description: "GetSimple CMS default credentials to RCE, then root through a sudo misconfiguration."
 module: "Getting Started"
 tier: 0

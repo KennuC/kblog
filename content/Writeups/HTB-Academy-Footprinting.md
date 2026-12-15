@@ -2,6 +2,7 @@
 title: "HTB Academy: Footprinting"
 date: 2026-07-17
 draft: false
+featured: true
 description: "Enumerating FTP, NFS, SMB, SNMP, mail and database services across three lab hosts."
 module: "Footprinting"
 tier: II
