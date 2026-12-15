@@ -37,3 +37,7 @@ Colours live only in `theme.colors` (`quartz.config.yaml`) and the token block a
 ## Writeup policy
 
 Paid-tier (non-Tier 0, unretired) HTB content: methodology only, no question answers or flags in text, answers blurred in screenshots (add a `-redacted` copy; never overwrite the original).
+
+## Deploy
+
+Pushing to `v5` runs `.github/workflows/deploy.yml` (`npm run check`, `npm run validate`, `quartz build`). Dependabot covers GitHub Actions only; Quartz updates come via `npx quartz upgrade`. `README.md` documents the workflow.
