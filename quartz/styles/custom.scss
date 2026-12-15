@@ -545,6 +545,12 @@ footer {
   }
 }
 
+// footer links: 24px touch target
+footer a {
+  display: inline-block;
+  min-height: 24px;
+}
+
 // info-card chips: the global internal-link tint would sit under the accent text (4.4:1)
 .wc-list a.internal {
   background-color: var(--light);

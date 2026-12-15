@@ -1,5 +1,6 @@
 ---
 title: About
+description: "Kennu, a cybersecurity consultant at BDO working towards HTB CPTS: skills, tools and certifications behind these writeups."
 ---
 
 # About

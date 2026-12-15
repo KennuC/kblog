@@ -27,10 +27,9 @@ export const NAV_ITEMS: NavItem[] = [
     active: (slug) => slug.startsWith("writeups/") || slug.startsWith("tags/"),
   },
   { label: "About", path: "about", active: (slug) => slug === "about" },
-  { label: "RSS", path: "index.xml", active: () => false, feed: true },
 ]
 
-/** Sidebar navigation: Home, Writeups, About and RSS. On narrow screens it collapses behind a button. */
+/** Sidebar navigation: Home, Writeups and About. On narrow screens it collapses behind a button. */
 const NavLinks = (): QuartzComponent => {
   const Component: QuartzComponent = ({ fileData, displayClass }: QuartzComponentProps) => {
     const slug = (fileData.slug ?? "index") as FullSlug
