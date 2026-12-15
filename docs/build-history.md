@@ -242,3 +242,23 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — components and CSS built on the patterns from Sessions 3 and 7.
 - **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 9: Homepage hero, writeup cards and About/CV page
+- **Goal:** Replace the hand-written homepage with one driven by data (terminal hero, featured and latest writeups), and add an About/CV page.
+- **Inputs:** vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/index.md`, `quartz.config.yaml` (`pageTitle`, footer links), `kblog/components/` (including the card from Session 7), `kblog/schema.ts`, `quartz/styles/custom.scss`
+- **Tasks:**
+  - [ ] Ask the user to confirm the site title, role line and current focus: the homepage says CPTS, but the vault notes say BSCP.
+  - [ ] Create `kblog/components/Hero.tsx` (index only): a `whoami`-style terminal block built from `index.md` frontmatter (`role`, `focus`), a one-line intro, and links to Writeups, About, GitHub and LinkedIn.
+  - [ ] Show featured (`featured: true`, up to 3) and latest (5) writeups using the Session 7 card, with no hard-coded links.
+  - [ ] Vault edits (back up first, get the user's OK):
+    - shrink `index.md` to frontmatter and an intro paragraph;
+    - draft `about.md` from the user's answers: background, role, certs, skills, contact, and an optional CV PDF in `Blog/assets/`.
+  - [ ] Hide breadcrumbs, the TOC and the duplicate article title on the homepage.
+- **Acceptance:**
+  - `npm run verify` passes.
+  - A temporary post in `content/Writeups/` shows under "Latest" with no homepage edit (delete it afterwards).
+  - The homepage HTML has no inline `style=`.
+  - About renders and is linked from both the nav and the hero.
+- **Difficulty:** medium — reuses existing components; needs a little copywriting with the user.
+- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

@@ -11,6 +11,11 @@ export type Difficulty = (typeof DIFFICULTIES)[number]
 export interface PageFrontmatter {
   title: string
   draft?: boolean
+  // homepage hero (index.md only; ignored elsewhere)
+  role?: string
+  focus?: string
+  github?: string
+  linkedin?: string
 }
 
 export interface WriteupFrontmatter extends PageFrontmatter {
@@ -44,6 +49,8 @@ const isoDate: Check = (v) =>
   new Date(v).toISOString().startsWith(v)
     ? undefined
     : "must be a date written YYYY-MM-DD"
+const url: Check = (v) =>
+  typeof v === "string" && /^https:\/\/\S+$/.test(v) ? undefined : "must be an https:// link"
 const oneOf =
   (allowed: readonly string[]): Check =>
   (v) =>
@@ -60,6 +67,10 @@ const list =
 export const pageFields: Record<keyof PageFrontmatter, Field> = {
   title: { required: true, check: text },
   draft: { required: false, check: flag },
+  role: { required: false, check: oneLine },
+  focus: { required: false, check: oneLine },
+  github: { required: false, check: url },
+  linkedin: { required: false, check: url },
 }
 
 export const writeupFields: Record<keyof WriteupFrontmatter, Field> = {

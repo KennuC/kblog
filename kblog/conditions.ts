@@ -7,3 +7,9 @@ registerCondition("not-writeup", (props) => {
   const rel = props.fileData.relativePath
   return !(rel && isWriteup(rel))
 })
+
+// The homepage has its own hero, so it drops the article title and the reading-time line.
+registerCondition("not-writeup-or-home", (props) => {
+  const rel = props.fileData.relativePath
+  return props.fileData.slug !== "index" && !(rel && isWriteup(rel))
+})

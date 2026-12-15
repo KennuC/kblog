@@ -3,6 +3,8 @@ import { QuartzComponent, QuartzComponentProps } from "../quartz/components/type
 import { loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import { PageTypeDispatcher } from "../quartz/plugins/pageTypes/dispatcher"
 import { concatenateResources } from "../quartz/util/resources"
+import Hero from "./components/Hero"
+import HomeWriteups from "./components/HomeWriteups"
 import NavLinks from "./components/NavLinks"
 import WriteupCard from "./components/WriteupCard"
 import { WriteupList } from "./components/WriteupList"
@@ -14,6 +16,7 @@ import { WriteupList } from "./components/WriteupList"
  *   (theme and reader toggles), which is the last entry of `left`.
  * - WriteupCard goes last in every non-empty `beforeBody` (after the title and reading-time
  *   line, which `not-writeup` hides on writeups).
+ * - Hero (beforeBody) and HomeWriteups (afterBody) render on the homepage only.
  * - The dispatcher built inside loadQuartzConfig() is replaced by one with that layout.
  * - FolderPage and TagPage keep generating their virtual pages; only their body changes.
  *   `writeups/` and tag pages show WriteupList, everything else keeps the original body.
@@ -22,9 +25,15 @@ export async function applyKblogLayout(config: QuartzConfig): Promise<void> {
   const layout = await loadQuartzLayout()
   const nav = NavLinks()
   const card = WriteupCard()
+  const hero = Hero()
+  const home = HomeWriteups()
   for (const l of [layout.defaults, ...Object.values(layout.byPageType)]) {
     // the card renders only on writeups, so it can sit in every content layout
-    if (l.beforeBody && l.beforeBody.length > 0) l.beforeBody = [...l.beforeBody, card]
+    if (l.beforeBody && l.beforeBody.length > 0) {
+      // hero and home sections render on the homepage only
+      l.beforeBody = [...l.beforeBody, hero, card]
+      l.afterBody = [...(l.afterBody ?? []), home]
+    }
     if (!l.left || l.left.length === 0) continue // 404 has no sidebar
     const i = Math.max(l.left.length - 1, 0)
     l.left = [...l.left.slice(0, i), nav, ...l.left.slice(i)]

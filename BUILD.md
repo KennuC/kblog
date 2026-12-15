@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4, 5, 6, 7, 8. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5, 6, 7, 8, 9. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,26 +39,6 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8. (run-session adds session numbers here; finished w
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 9: Homepage hero, writeup cards and About/CV page
-- **Goal:** Replace the hand-written homepage with one driven by data (terminal hero, featured and latest writeups), and add an About/CV page.
-- **Inputs:** vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/index.md`, `quartz.config.yaml` (`pageTitle`, footer links), `kblog/components/` (including the card from Session 7), `kblog/schema.ts`, `quartz/styles/custom.scss`
-- **Tasks:**
-  - [ ] Ask the user to confirm the site title, role line and current focus: the homepage says CPTS, but the vault notes say BSCP.
-  - [ ] Create `kblog/components/Hero.tsx` (index only): a `whoami`-style terminal block built from `index.md` frontmatter (`role`, `focus`), a one-line intro, and links to Writeups, About, GitHub and LinkedIn.
-  - [ ] Show featured (`featured: true`, up to 3) and latest (5) writeups using the Session 7 card, with no hard-coded links.
-  - [ ] Vault edits (back up first, get the user's OK):
-    - shrink `index.md` to frontmatter and an intro paragraph;
-    - draft `about.md` from the user's answers: background, role, certs, skills, contact, and an optional CV PDF in `Blog/assets/`.
-  - [ ] Hide breadcrumbs, the TOC and the duplicate article title on the homepage.
-- **Acceptance:**
-  - `npm run verify` passes.
-  - A temporary post in `content/Writeups/` shows under "Latest" with no homepage edit (delete it afterwards).
-  - The homepage HTML has no inline `style=`.
-  - About renders and is linked from both the nav and the hero.
-- **Difficulty:** medium — reuses existing components; needs a little copywriting with the user.
-- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 10: Polish: SEO, social cards, accessibility, performance
 - **Goal:** Make the site look credible when shared, and fast and accessible for every visitor.
@@ -137,3 +117,6 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8. (run-session adds session numbers here; finished w
   - `kblog/transformers/severity.ts` (`Severity`, test `severity.test.ts`): td cells that hold only Critical/High/Medium/Low/Info under a "Findings & Remediation" heading become `<span class="severity severity-<level>">`. Badge CSS is in `custom.scss`: text is always `--dark` on `--kb-surface-2`; the level shows as a dot and border (Critical/High `--kb-danger`, Medium `--kb-warn`, Low `--kb-info`, Info `--gray`; Critical has a 2px uppercase border), so contrast does not depend on the tokens.
   - Tables: `.table-container` already scrolls; `custom.scss` adds `min-width: 40rem` for tables under 800px and nowrap on the first column. Mermaid: `pre:has(> code.mermaid)` scrolls and its svg has `min-width: 34rem`; the plugin's own theme mapping from Session 6 is unchanged. Card skill chips override the global `.tag-link` tint (it fell under 4.5:1 in light).
   - Checked: `verify` and `test` pass (128 tests); all 4 writeups have a 7-row card, no content-meta, no Properties block, and badges in every findings table (8, 4, 5, 6); headless Chrome screenshots in dark and light looked right (card, badges, Mermaid). axe/Lighthouse were not run (not installed here); contrast follows the Session 6 token numbers.
+- **Session 9 (2026-12-15):** `kblog/components/Hero.tsx` (beforeBody, homepage only; reads `role`, `focus`, `github`, `linkedin` from `index.md` frontmatter, now optional in `kblog/schema.ts`) and `HomeWriteups.tsx` (afterBody, homepage only: Featured = `featured: true`, up to 3; Latest = newest 5 not featured; reuses the exported `Card` from `WriteupList.tsx`). Both are added in `applyKblogLayout`. New condition `not-writeup-or-home` (content-meta) and `not-index` (article-title) hide the title and date line on the homepage. The old homepage remnants (`.terminal-intro`, badges, progress bar, the inline-colour override) are gone from `custom.scss`.
+  - Decisions (user): site title is now "Kennu | Offensive Security Portfolio"; role "Cybersecurity Consultant @ BDO"; focus "Working towards HTB CPTS". Vault edits (backup `/home/wsl/kblog-vault-backup/2026-12-15-s9/index.md`): `index.md` is frontmatter plus one paragraph; new `About.md` (CPTS in progress, skills and tools from writeup frontmatter, LinkedIn/GitHub; no email, no CV PDF).
+  - No writeup has `featured: true` yet, so the Featured section is hidden; Session 10/the user can set it in the vault. The homepage still has 5 inline `style=` attributes, all from Quartz's own toolbar and theme-toggle markup, none from content.

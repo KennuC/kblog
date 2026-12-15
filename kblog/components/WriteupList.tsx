@@ -43,7 +43,7 @@ function Chip({ kind, value }: { kind: "skill" | "tool"; value: string }) {
   )
 }
 
-function Card({ page, from }: { page: QuartzPluginData; from: FullSlug }) {
+export function Card({ page, from }: { page: QuartzPluginData; from: FullSlug }) {
   const f = fm(page)
   const skills = strings(f.tags)
   const tools = strings(f.tools)
