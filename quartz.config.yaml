@@ -13,33 +13,35 @@ configuration:
     - templates
     - .obsidian
   theme:
-    fontOrigin: googleFonts
-    cdnCaching: true
+    # fonts are self-hosted: woff2 files in quartz/static/fonts, @font-face in custom.scss
+    fontOrigin: local
+    cdnCaching: false
     typography:
       header: JetBrains Mono
-      body: Source Sans Pro
-      code: IBM Plex Mono
+      body: Source Sans 3
+      code: JetBrains Mono
+    # every text colour here (and the --kb-* tokens in custom.scss) is >= 4.5:1 on `light`
     colors:
       lightMode:
-        light: "#161618"
-        lightgray: "#393639"
-        gray: "#646464"
-        darkgray: "#d4d4d4"
-        dark: "#ebebec"
-        secondary: "#39ff14"
-        tertiary: "#00ff00"
-        highlight: rgba(57, 255, 20, 0.15)
-        textHighlight: "#39ff1488"
+        light: "#fbfbf8"
+        lightgray: "#dfe3de"
+        gray: "#5b6661"
+        darkgray: "#27302c"
+        dark: "#101714"
+        secondary: "#1d7550"
+        tertiary: "#0f5537"
+        highlight: rgba(29, 117, 80, 0.1)
+        textHighlight: rgba(240, 196, 50, 0.45)
       darkMode:
-        light: "#161618"
-        lightgray: "#393639"
-        gray: "#646464"
-        darkgray: "#d4d4d4"
-        dark: "#ebebec"
-        secondary: "#39ff14"
-        tertiary: "#00ff00"
-        highlight: rgba(57, 255, 20, 0.15)
-        textHighlight: "#39ff1488"
+        light: "#0f1214"
+        lightgray: "#283035"
+        gray: "#949ea4"
+        darkgray: "#d3d9dc"
+        dark: "#eef1f2"
+        secondary: "#5ccf9b"
+        tertiary: "#9fe3c4"
+        highlight: rgba(92, 207, 155, 0.12)
+        textHighlight: rgba(227, 179, 65, 0.32)
 plugins:
   - source: github:quartz-community/created-modified-date
     enabled: true
@@ -54,8 +56,8 @@ plugins:
     enabled: true
     options:
       theme:
-        light: dracula
-        dark: dracula
+        light: github-light-default
+        dark: github-dark-default
       keepBackground: false
       clipboard: false
     order: 20
@@ -100,7 +102,7 @@ plugins:
     enabled: false
     order: 92
   - source: github:quartz-community/fonts
-    enabled: true
+    enabled: false
   - source: github:quartz-community/remove-draft
     enabled: true
   - source: github:quartz-community/explicit-publish
@@ -182,7 +184,7 @@ plugins:
       position: left
       priority: 10
   - source: github:quartz-community/darkmode
-    enabled: false
+    enabled: true
     layout:
       position: left
       priority: 30

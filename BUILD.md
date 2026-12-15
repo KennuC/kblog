@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4, 5. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5, 6. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,28 +39,6 @@ Done: 1, 2, 3, 4, 5. (run-session adds session numbers here; finished write-ups 
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 6: Design system: refined terminal theme with light mode
-- **Goal:** Rebuild the theme from scratch as token-based refined-terminal styling with a real light theme and a toggle, comfortable for long technical posts.
-- **Inputs:** `quartz/styles/custom.scss`, `quartz/styles/variables.scss`, `quartz/styles/base.scss`, `quartz.config.yaml` (`theme`, `darkmode`, `syntax-highlighting`), `docs/features/darkmode.md`, `docs/configuration.md` (fonts), built pages in `public/`
-- **Tasks:**
-  - [ ] Palette in `quartz.config.yaml`:
-    - distinct `lightMode` and `darkMode` palettes;
-    - one calm green-family accent instead of neon `#39ff14`;
-    - semantic info/warn/danger/success colours as CSS custom properties;
-    - every text/background pair at least 4.5:1, with the ratios listed in Decisions.
-  - [ ] Enable the `darkmode` plugin, with the toggle in the sidebar toolbar. Pick a light/dark syntax-highlighting pair instead of dracula for both. Check Mermaid in both themes.
-  - [ ] Rewrite `custom.scss` around the tokens, with no hex values outside the token block. Cover: type scale, ~70ch line length, headings, links, inline and fenced code, callouts, tables, figures, blockquotes, search and footer. `strong` stops being neon.
-  - [ ] Keep the terminal identity small: a prompt-style site title, monospace labels and at most one subtle effect. Remove the grid background, scanlines and title cursor, and gate any animation behind `prefers-reduced-motion: no-preference`.
-  - [ ] Delete dead selectors (`.terminal-window*`, `.writeup-grid`, `.writeup-type`, `.writeup-desc`, `.hr-ascii`). Self-host fonts via `theme.fontOrigin`. The old homepage may look rough until Session 9.
-- **Acceptance:**
-  - `npm run verify` passes.
-  - Hex colours appear only in the token block.
-  - Home, a writeup, a tag page and search look right in both themes (screenshots, or the user checks).
-  - Nothing animates with reduced motion on.
-- **Difficulty:** medium — open-ended visual design where contrast and token discipline need care.
-- **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 7: Navigation sidebar and `/writeups` listing
 - **Goal:** Replace the folder-tree sidebar with portfolio navigation, and add a writeups index that can be filtered.
@@ -181,3 +159,9 @@ Done: 1, 2, 3, 4, 5. (run-session adds session numbers here; finished write-ups 
   - Policy applied: no Q&A structure and no copied scenario text; for paid-tier modules, answers are dropped from the text and blurred in screenshots. Web Information Gathering uses new pixelated copies `assets/Pasted image <n>-redacted.png` (the originals stay in the vault but are no longer embedded). Vulnerability Assessment is Tier 0 (the user confirmed), so its scanner findings stay unredacted. Footprinting keeps intermediate credentials, but its final answers are blurred.
   - Attack chains: Mermaid for Vulnerability Assessment and Web Information Gathering; Canvas PNGs, now captioned, for Footprinting (3) and Getting Started. Findings tables use the severities Critical/High/Medium/Low/Info; Session 8's badges must cover these 5.
   - Heading depth: Walkthrough is H2, phases are H3, and steps are H4 (Getting Started goes down to H6). Vulnerability Assessment and Web Information Gathering have no Issues section (the user wrote none). Footprinting adds a `## Key Learnings` section after Issues.
+- **Session 6 (2026-12-15):** palette rebuilt in `quartz.config.yaml` (distinct light/dark; accent `secondary` dark `#5ccf9b` / light `#1d7550`). Extra tokens live in the token block at the top of `quartz/styles/custom.scss` (`--kb-surface`, `--kb-surface-2`, `--kb-info|warn|danger|success`, `--kb-shadow`, `--kb-overlay`, `--kb-selection`, type scale `--kb-h1…`, `--kb-measure: 70ch`); no colour literal appears below it or in `kblog/components/styles/`. New styles must use these vars, and Session 8's severity badges should map Critical/High→`--kb-danger`, Medium→`--kb-warn`, Low→`--kb-info`, Info→`--gray`.
+  - Contrast (text on `light` / on `--kb-surface`): dark: body 13.2/12.2, headings 16.6/15.3, muted `gray` 6.9/6.4, accent 9.7/9.0, hover 12.8/11.8, info 8.8/8.1, warn 9.7/8.9, danger 7.5/6.9, success 9.8/9.0. Light: body 13.1/12.2, headings 17.5/16.3, muted 5.8/5.4, accent 5.5/5.1, hover 8.5/7.9, info 5.6/5.2, warn 5.7/5.3, danger 5.7/5.3, success 4.9/4.6.
+  - `darkmode` plugin on (toolbar, left); it defaults to dark unless the OS prefers light. Syntax highlighting is `github-light-default`/`github-dark-default`. Mermaid reads the palette vars and re-renders on theme change: checked in both themes.
+  - Fonts self-hosted: `theme.fontOrigin: local`, woff2 (latin, variable) + OFL licences in `quartz/static/fonts/`, `@font-face` in `custom.scss` (JetBrains Mono for headings/code, Source Sans 3 for body). The `fonts` plugin is disabled: it loaded a second Google Fonts sheet and forced Schibsted Grotesk headings. No request goes to Google Fonts now.
+  - The one effect is the homepage `.cursor.blink`, only under `prefers-reduced-motion: no-preference`; a global reduced-motion rule zeroes animations and transitions. Homepage remnants (`.terminal-intro`, `.badge`, `.progress-track`, `a.featured-writeup`) are restyled minimally and an `article span[style*="color"]` override fixes index.md's inline `#8a8a8a` (fails AA on light): Session 9 should drop both when it rewrites the homepage.
+  - Sidebar links lose the internal-link tint and TOC links lose Quartz's opacity dimming (contrast). Screenshot tooling: a CDP script (Windows `node`, Chrome headless, emulated colour scheme/motion) was used; pages land mid-scroll on load in headless Chrome, also on the pre-session build (not caused by this theme).

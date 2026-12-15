@@ -40,7 +40,7 @@ article img[role="button"]:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: rgba(4, 6, 14, 0.88);
+  background: var(--kb-overlay);
   backdrop-filter: blur(2px);
   cursor: zoom-out;
 }
@@ -54,7 +54,7 @@ article img[role="button"]:focus-visible {
   padding: 0;
   border: 1px solid var(--gray);
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--kb-surface);
   color: var(--dark);
   font-size: 1.5rem;
   line-height: 1;
@@ -84,11 +84,9 @@ article img[role="button"]:focus-visible {
   max-width: 95vw;
   max-height: 88vh;
   object-fit: contain;
-  border: 1px solid #263831;
+  border: 1px solid var(--lightgray);
   border-radius: 6px;
-  box-shadow:
-    0 0 0 1px rgba(57, 255, 20, 0.15),
-    0 12px 48px rgba(0, 0, 0, 0.8);
+  box-shadow: var(--kb-shadow);
 }
 
 .lightbox-frame figcaption {

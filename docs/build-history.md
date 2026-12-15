@@ -181,3 +181,25 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — this is writing and policy judgement (what counts as an answer, keeping the voice) more than code.
 - **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 6: Design system: refined terminal theme with light mode
+- **Goal:** Rebuild the theme from scratch as token-based refined-terminal styling with a real light theme and a toggle, comfortable for long technical posts.
+- **Inputs:** `quartz/styles/custom.scss`, `quartz/styles/variables.scss`, `quartz/styles/base.scss`, `quartz.config.yaml` (`theme`, `darkmode`, `syntax-highlighting`), `docs/features/darkmode.md`, `docs/configuration.md` (fonts), built pages in `public/`
+- **Tasks:**
+  - [x] Palette in `quartz.config.yaml`:
+    - distinct `lightMode` and `darkMode` palettes;
+    - one calm green-family accent instead of neon `#39ff14`;
+    - semantic info/warn/danger/success colours as CSS custom properties;
+    - every text/background pair at least 4.5:1, with the ratios listed in Decisions.
+  - [x] Enable the `darkmode` plugin, with the toggle in the sidebar toolbar. Pick a light/dark syntax-highlighting pair instead of dracula for both. Check Mermaid in both themes.
+  - [x] Rewrite `custom.scss` around the tokens, with no hex values outside the token block. Cover: type scale, ~70ch line length, headings, links, inline and fenced code, callouts, tables, figures, blockquotes, search and footer. `strong` stops being neon.
+  - [x] Keep the terminal identity small: a prompt-style site title, monospace labels and at most one subtle effect. Remove the grid background, scanlines and title cursor, and gate any animation behind `prefers-reduced-motion: no-preference`.
+  - [x] Delete dead selectors (`.terminal-window*`, `.writeup-grid`, `.writeup-type`, `.writeup-desc`, `.hr-ascii`). Self-host fonts via `theme.fontOrigin`. The old homepage may look rough until Session 9.
+- **Acceptance:**
+  - `npm run verify` passes.
+  - Hex colours appear only in the token block.
+  - Home, a writeup, a tag page and search look right in both themes (screenshots, or the user checks).
+  - Nothing animates with reduced motion on.
+- **Difficulty:** medium — open-ended visual design where contrast and token discipline need care.
+- **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

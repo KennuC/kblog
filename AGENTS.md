@@ -27,6 +27,7 @@ Check everything with `cmd.exe /c "npm run verify"`.
 Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`,
 `quartz/static/` and `kblog/`. Other Quartz core files follow upstream `9cf87ff`.
 Site code goes in `kblog/`, wired by `applyKblog()` in `quartz.ts`; site-wide scripts/CSS ship as components listed in the `KblogResources` emitter (layout overrides in `quartz.ts` never reach the build).
+Colours live only in `theme.colors` (`quartz.config.yaml`) and the token block at the top of `quartz/styles/custom.scss`; every other style uses `var(--…)`, keeps text at 4.5:1 in both themes, and animates only under `prefers-reduced-motion: no-preference`.
 
 ## Git
 
