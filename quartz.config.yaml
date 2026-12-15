@@ -72,6 +72,8 @@ plugins:
     order: 40
   - source: github:quartz-community/table-of-contents
     enabled: true
+    options:
+      minEntries: 2 # no TOC under 3 headings
     order: 50
     layout:
       position: right
@@ -170,6 +172,7 @@ plugins:
     layout:
       position: beforeBody
       priority: 20
+      condition: not-writeup
   - source: github:quartz-community/tag-list
     enabled: false
     layout:
@@ -259,7 +262,7 @@ plugins:
         - tags
         - aliases
       excludedProperties: []
-      hidePropertiesView: false
+      hidePropertiesView: true # the writeup card replaces the Properties block
       delimiters: ---
       language: yaml
     order: 5

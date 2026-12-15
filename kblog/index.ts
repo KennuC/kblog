@@ -3,6 +3,8 @@ import SiteScripts from "./components/SiteScripts"
 import { KblogResources } from "./emitters/site-resources"
 import { FigureCaptions } from "./transformers/figure-captions"
 import { ImageLoading } from "./transformers/image-loading"
+import { Severity } from "./transformers/severity"
+import "./conditions"
 import { applyKblogLayout } from "./layout"
 
 /**
@@ -11,10 +13,12 @@ import { applyKblogLayout } from "./layout"
  *
  * - Transformers run after every plugin from quartz.config.yaml (images already exist).
  * - Components listed in KblogResources ship their CSS and scripts on every page.
+ * - Severity turns severity cells in Findings & Remediation tables into badges.
+ * - ./conditions registers `not-writeup`, used by content-meta in quartz.config.yaml.
  * - applyKblogLayout adds the sidebar navigation and the writeup list (kblog/layout.tsx).
  */
 export async function applyKblog(config: QuartzConfig): Promise<QuartzConfig> {
-  config.plugins.transformers.push(FigureCaptions(), ImageLoading())
+  config.plugins.transformers.push(FigureCaptions(), ImageLoading(), Severity())
   config.plugins.emitters.push(KblogResources({ components: [SiteScripts()] }))
   await applyKblogLayout(config)
   return config

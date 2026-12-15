@@ -655,3 +655,82 @@ article span[style*="color"] {
     transition-duration: 0s !important;
   }
 }
+
+// ============================================================================
+// Writeup report pieces: severity badges (kblog/transformers/severity.ts), Mermaid
+// ============================================================================
+// Badge text is always --dark on --kb-surface-2; the colour is a dot and border only,
+// and the severity word stays in the text, so nothing relies on colour alone.
+.severity {
+  --sev: var(--gray);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--sev);
+  border-radius: 999px;
+  background: var(--kb-surface-2);
+  color: var(--dark);
+  font-family: var(--codeFont);
+  font-size: var(--kb-tiny);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--sev);
+  }
+
+  &.severity-critical {
+    --sev: var(--kb-danger);
+    border-width: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  &.severity-high {
+    --sev: var(--kb-danger);
+  }
+  &.severity-medium {
+    --sev: var(--kb-warn);
+  }
+  &.severity-low {
+    --sev: var(--kb-info);
+  }
+  &.severity-info {
+    --sev: var(--gray);
+  }
+}
+
+// Tables read as report tables and scroll sideways on narrow screens
+// (.table-container already has overflow-x: auto).
+.table-container > table {
+  min-width: 100%;
+
+  td:first-child {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 800px) {
+  .table-container > table {
+    min-width: 40rem;
+  }
+}
+
+// Mermaid: diagrams scroll instead of shrinking below a readable size.
+pre:has(> code.mermaid) {
+  overflow-x: auto;
+
+  code.mermaid svg {
+    min-width: 34rem;
+  }
+}
+
+// Card skill chips: the global .tag-link tint is too light for accent text in light mode.
+.writeup-card .wc-list a.tag-link {
+  background: var(--light);
+  color: var(--secondary);
+}

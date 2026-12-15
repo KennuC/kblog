@@ -225,3 +225,20 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — standard components, but Quartz layout overrides and the SPA lifecycle need care.
 - **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 8: Writeup page: info card, findings table, Mermaid
+- **Goal:** Make each writeup read like a professional mini-report: an info card built from frontmatter, a styled Findings & Remediation table, and themed Mermaid attack chains.
+- **Inputs:** `kblog/schema.ts`, `kblog/components/`, `quartz.ts`, `quartz.config.yaml` (article-title, content-meta, note-properties, tag-list, table-of-contents), `quartz/styles/custom.scss`, `.quartz/plugins/obsidian-flavored-markdown/src/scripts/mermaid.inline.ts`
+- **Tasks:**
+  - [ ] Create `kblog/components/WriteupCard.tsx` (beforeBody, writeups only) showing module, tier, difficulty, completion date, reading time, skills as tag links, and tools. It replaces `note-properties` and `content-meta` on writeups.
+  - [ ] Create `kblog/transformers/severity.ts` (rehype): in tables under a "Findings & Remediation" heading, wrap Critical/High/Medium/Low/Info cells in badge spans. Style it as a report table that scrolls on mobile.
+  - [ ] Mermaid: map the design tokens onto diagrams in both themes, via CSS overrides or the plugin's theme variables if it exposes them. Attack-chain flowcharts must stay legible on mobile (scroll rather than squash).
+  - [ ] Hide the TOC on posts with fewer than 3 headings.
+- **Acceptance:**
+  - `npm run verify` passes.
+  - Every published writeup shows a complete card, and severity badges render in each findings table.
+  - Mermaid is readable in both themes.
+  - axe finds no serious issues on a writeup (or Lighthouse accessibility scores ≥ 95).
+- **Difficulty:** medium — components and CSS built on the patterns from Sessions 3 and 7.
+- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

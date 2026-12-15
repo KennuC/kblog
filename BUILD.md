@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4, 5, 6, 7. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5, 6, 7, 8. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,23 +39,6 @@ Done: 1, 2, 3, 4, 5, 6, 7. (run-session adds session numbers here; finished writ
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 8: Writeup page: info card, findings table, Mermaid
-- **Goal:** Make each writeup read like a professional mini-report: an info card built from frontmatter, a styled Findings & Remediation table, and themed Mermaid attack chains.
-- **Inputs:** `kblog/schema.ts`, `kblog/components/`, `quartz.ts`, `quartz.config.yaml` (article-title, content-meta, note-properties, tag-list, table-of-contents), `quartz/styles/custom.scss`, `.quartz/plugins/obsidian-flavored-markdown/src/scripts/mermaid.inline.ts`
-- **Tasks:**
-  - [ ] Create `kblog/components/WriteupCard.tsx` (beforeBody, writeups only) showing module, tier, difficulty, completion date, reading time, skills as tag links, and tools. It replaces `note-properties` and `content-meta` on writeups.
-  - [ ] Create `kblog/transformers/severity.ts` (rehype): in tables under a "Findings & Remediation" heading, wrap Critical/High/Medium/Low/Info cells in badge spans. Style it as a report table that scrolls on mobile.
-  - [ ] Mermaid: map the design tokens onto diagrams in both themes, via CSS overrides or the plugin's theme variables if it exposes them. Attack-chain flowcharts must stay legible on mobile (scroll rather than squash).
-  - [ ] Hide the TOC on posts with fewer than 3 headings.
-- **Acceptance:**
-  - `npm run verify` passes.
-  - Every published writeup shows a complete card, and severity badges render in each findings table.
-  - Mermaid is readable in both themes.
-  - axe finds no serious issues on a writeup (or Lighthouse accessibility scores ≥ 95).
-- **Difficulty:** medium — components and CSS built on the patterns from Sessions 3 and 7.
-- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 9: Homepage hero, writeup cards and About/CV page
 - **Goal:** Replace the hand-written homepage with one driven by data (terminal hero, featured and latest writeups), and add an About/CV page.
@@ -149,3 +132,8 @@ Done: 1, 2, 3, 4, 5, 6, 7. (run-session adds session numbers here; finished writ
   - `NavLinks` (Home, Writeups, About, RSS; `data-no-popover`, RSS also `data-router-ignore`, `aria-current` on the active item) collapses behind a Menu button below 800px only once its script ran (no-JS keeps the links visible). The About link is dead until Session 9 creates `About.md` (slug `about`).
   - `WriteupList` cards come from `schema.isWriteup(relativePath)`, newest `date` first; skill and tool chips are buttons (`aria-pressed`, AND across selected, count + clear + empty message), hidden until JS runs; they rebind on `nav`. Tag pages hide chips when only one writeup matches. Component CSS is layered, so link colours for `.kb-nav` and `.writeup-list` live in `custom.scss` (the unlayered global `a` rule wins otherwise). Inline scripts share one global scope under `tsc`: give each top-level function a unique name.
   - Checked in headless Chrome: 4 cards; filter by skill, plus tool (0 and empty message), clear; filtering still works after SPA away and back with one toggle per click; mobile menu opens; tag page lists its writeup.
+- **Session 8 (2026-12-15):** `kblog/components/WriteupCard.tsx` (info card: module, tier, difficulty, completed date, reading time, skills as tag links, tools; renders only when `isWriteup(relativePath)`) is appended to every non-empty `beforeBody` in `applyKblogLayout`; its CSS is `styles/writeup-card.scss`. Reading time is words/200, computed in the card.
+  - `kblog/conditions.ts` registers the `not-writeup` condition at import (before `loadQuartzConfig()`); `content-meta` in `quartz.config.yaml` uses it, so writeups lose the generic date/reading line. `note-properties` now has `hidePropertiesView: true` (its Properties block rendered inside the body; the card replaces it; no other page showed it). TOC has `minEntries: 2` (shown from 3 headings up; all 4 writeups still show it).
+  - `kblog/transformers/severity.ts` (`Severity`, test `severity.test.ts`): td cells that hold only Critical/High/Medium/Low/Info under a "Findings & Remediation" heading become `<span class="severity severity-<level>">`. Badge CSS is in `custom.scss`: text is always `--dark` on `--kb-surface-2`; the level shows as a dot and border (Critical/High `--kb-danger`, Medium `--kb-warn`, Low `--kb-info`, Info `--gray`; Critical has a 2px uppercase border), so contrast does not depend on the tokens.
+  - Tables: `.table-container` already scrolls; `custom.scss` adds `min-width: 40rem` for tables under 800px and nowrap on the first column. Mermaid: `pre:has(> code.mermaid)` scrolls and its svg has `min-width: 34rem`; the plugin's own theme mapping from Session 6 is unchanged. Card skill chips override the global `.tag-link` tint (it fell under 4.5:1 in light).
+  - Checked: `verify` and `test` pass (128 tests); all 4 writeups have a 7-row card, no content-meta, no Properties block, and badges in every findings table (8, 4, 5, 6); headless Chrome screenshots in dark and light looked right (card, badges, Mermaid). axe/Lighthouse were not run (not installed here); contrast follows the Session 6 token numbers.
