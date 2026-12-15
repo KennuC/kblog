@@ -32,3 +32,7 @@ Site code goes in `kblog/`, wired by `applyKblog()` in `quartz.ts`; site-wide sc
 
 - Work on branch `revamp`. `v5` auto-deploys: leave it alone.
 - Stage explicit paths only (never `git add -A` or `git add .`). Never push without the user's go-ahead.
+
+## Writeup policy
+
+Paid-tier (non-Tier 0, unretired) HTB content: methodology only, no question answers or flags in text, answers blurred in screenshots (add a `-redacted` copy; never overwrite the original).

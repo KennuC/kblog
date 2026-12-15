@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,25 +39,6 @@ Done: 1, 2, 3, 4. (run-session adds session numbers here; finished write-ups mov
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 5: Rewrite existing posts as methodology writeups
-- **Goal:** Turn Footprinting, Vulnerability Assessment and Web Information Gathering into portfolio-grade methodology writeups that the user approves, and move Getting Started onto the new template.
-- **Inputs:** vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/Writeups/` (`HTB-Academy-Footprinting.md`, `HTB-Academy-Vulnerability-Assessment.md`, `HTB-Academy-Web-Information-Gathering.md`, `HTB-Academy-Getting-Started.md`), vault `/mnt/c/Users/Admin/Documents/OffSecDB/98 Templates/2 Blog.md`, `kblog/schema.ts`, `scripts/validate-content.ts`, backups in `/home/wsl/kblog-vault-backup/`
-- **Tasks:**
-  - [ ] For each of the 3 posts:
-    - drop question answers, flags and copied HTB scenario text, and sum up the objective in a line or two instead;
-    - restructure the post into the template sections;
-    - keep the user's commands, screenshots and captions;
-    - draft the Findings & Remediation table only from what the post shows.
-  - [ ] Attack chains: write them in Mermaid where a post has no Canvas diagram. Where one exists (Footprinting, Getting Started), keep the PNG unless the user prefers Mermaid.
-  - [ ] Keep the user's voice and spelling, and don't invent steps or results. Mark gaps as `TODO(kennu)`; the validator blocks publishing until they are resolved.
-  - [ ] Show each rewrite as a diff against its backup. Write it to the vault only after the user approves, then set `draft: false`.
-  - [ ] Getting Started (Tier 0): apply the template headings and add a findings table; keep the content.
-  - [ ] Run the sync and the validator.
-- **Acceptance:** the validator passes all 4 posts; `grep -rn "HTB{" content/` returns nothing; the user has approved every rewrite; `npm run verify` passes.
-- **Difficulty:** medium — this is writing and policy judgement (what counts as an answer, keeping the voice) more than code.
-- **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 6: Design system: refined terminal theme with light mode
 - **Goal:** Rebuild the theme from scratch as token-based refined-terminal styling with a real light theme and a toggle, comfortable for long technical posts.
@@ -196,3 +177,7 @@ Done: 1, 2, 3, 4. (run-session adds session numbers here; finished write-ups mov
   - `difficulty` allows `Fundamental` as well as Easy/Medium/Hard, because HTB labels Getting Started that way. `tier` is `0`, `I`, `II`, `III` or `IV` (a bare YAML `0` is accepted). Unknown frontmatter keys are ignored.
   - `sync`, `dev` and `publish` now run under `tsx` (they import the `.ts` validator); `tsconfig.json` includes `scripts/**/*.ts`. Tests: `scripts/validate-content.test.ts`, fixtures in `scripts/fixtures/Writeups/`.
   - Vault edits (backups in `/home/wsl/kblog-vault-backup/2026-12-11/`): new `98 Templates/2 Blog.md`; frontmatter on the 4 posts. Footprinting, Vulnerability Assessment and Web Information Gathering are `draft: true` until Session 5, so `content/` holds only `index.md` and Getting Started. `index.md` still links to the Footprinting writeup, which is dead on `revamp` until then. Shells & Payloads was already a draft stub.
+- **Session 5 (2026-12-15):** the 4 writeups are rewritten to the template and published (`draft: false`); the vault backup from before the rewrite is in `/home/wsl/kblog-vault-backup/2026-12-15/`. `content/` now holds 5 pages, the validator passes, and no page contains `HTB{`. The `index.md` link to Footprinting works again.
+  - Policy applied: no Q&A structure and no copied scenario text; for paid-tier modules, answers are dropped from the text and blurred in screenshots. Web Information Gathering uses new pixelated copies `assets/Pasted image <n>-redacted.png` (the originals stay in the vault but are no longer embedded). Vulnerability Assessment is Tier 0 (the user confirmed), so its scanner findings stay unredacted. Footprinting keeps intermediate credentials, but its final answers are blurred.
+  - Attack chains: Mermaid for Vulnerability Assessment and Web Information Gathering; Canvas PNGs, now captioned, for Footprinting (3) and Getting Started. Findings tables use the severities Critical/High/Medium/Low/Info; Session 8's badges must cover these 5.
+  - Heading depth: Walkthrough is H2, phases are H3, and steps are H4 (Getting Started goes down to H6). Vulnerability Assessment and Web Information Gathering have no Issues section (the user wrote none). Footprinting adds a `## Key Learnings` section after Issues.

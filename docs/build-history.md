@@ -162,3 +162,22 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — the rules are clear; the care goes into vault edits and keeping the validator strict but not noisy.
 - **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 5: Rewrite existing posts as methodology writeups
+- **Goal:** Turn Footprinting, Vulnerability Assessment and Web Information Gathering into portfolio-grade methodology writeups that the user approves, and move Getting Started onto the new template.
+- **Inputs:** vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/Writeups/` (`HTB-Academy-Footprinting.md`, `HTB-Academy-Vulnerability-Assessment.md`, `HTB-Academy-Web-Information-Gathering.md`, `HTB-Academy-Getting-Started.md`), vault `/mnt/c/Users/Admin/Documents/OffSecDB/98 Templates/2 Blog.md`, `kblog/schema.ts`, `scripts/validate-content.ts`, backups in `/home/wsl/kblog-vault-backup/`
+- **Tasks:**
+  - [x] For each of the 3 posts:
+    - drop question answers, flags and copied HTB scenario text, and sum up the objective in a line or two instead;
+    - restructure the post into the template sections;
+    - keep the user's commands, screenshots and captions;
+    - draft the Findings & Remediation table only from what the post shows.
+  - [x] Attack chains: write them in Mermaid where a post has no Canvas diagram. Where one exists (Footprinting, Getting Started), keep the PNG unless the user prefers Mermaid.
+  - [x] Keep the user's voice and spelling, and don't invent steps or results. Mark gaps as `TODO(kennu)`; the validator blocks publishing until they are resolved.
+  - [x] Show each rewrite as a diff against its backup. Write it to the vault only after the user approves, then set `draft: false`.
+  - [x] Getting Started (Tier 0): apply the template headings and add a findings table; keep the content.
+  - [x] Run the sync and the validator.
+- **Acceptance:** the validator passes all 4 posts; `grep -rn "HTB{" content/` returns nothing; the user has approved every rewrite; `npm run verify` passes.
+- **Difficulty:** medium — this is writing and policy judgement (what counts as an answer, keeping the voice) more than code.
+- **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]
