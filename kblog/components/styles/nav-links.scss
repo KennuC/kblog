@@ -1,0 +1,94 @@
+// Sidebar navigation (kblog/components/NavLinks.tsx). Colours come from theme variables only.
+@use "../../../quartz/styles/variables.scss" as *;
+
+.kb-nav {
+  position: relative;
+  font-family: var(--codeFont);
+  font-size: var(--kb-small);
+
+  .kb-nav-toggle {
+    display: none;
+  }
+
+  .kb-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kb-nav-link {
+    display: block;
+    padding: 0.2rem 0.6rem;
+    border-left: 2px solid transparent;
+    color: var(--darkgray);
+    text-decoration: none;
+    background: transparent;
+
+    &:hover {
+      color: var(--secondary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+
+    &.active,
+    &[aria-current="page"] {
+      border-left-color: var(--secondary);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+  }
+
+  @media all and ($mobile) {
+    .kb-nav-toggle {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid var(--lightgray);
+      border-radius: 6px;
+      background: var(--kb-surface);
+      color: var(--dark);
+      font: inherit;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--secondary);
+        color: var(--secondary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--secondary);
+        outline-offset: 2px;
+      }
+    }
+
+    // Collapse only when JS can reopen it.
+    &.js:not(.open) .kb-nav-list {
+      display: none;
+    }
+
+    &.js .kb-nav-list {
+      position: absolute;
+      top: calc(100% + 0.4rem);
+      left: 0;
+      z-index: 10;
+      min-width: 10rem;
+      padding: 0.4rem;
+      border: 1px solid var(--lightgray);
+      border-radius: 6px;
+      background: var(--kb-surface);
+      box-shadow: var(--kb-shadow);
+    }
+
+    &:not(.js) .kb-nav-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+}

@@ -203,3 +203,25 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** medium — open-ended visual design where contrast and token discipline need care.
 - **Model:** opus · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 7: Navigation sidebar and `/writeups` listing
+- **Goal:** Replace the folder-tree sidebar with portfolio navigation, and add a writeups index that can be filtered.
+- **Inputs:** `quartz.config.yaml` (explorer, recent-notes, search, page-title, darkmode, reader-mode, breadcrumbs, backlinks, folder-page, tag-page, `layout`), `quartz.ts`, `kblog/components/`, `kblog/schema.ts`, `quartz/styles/custom.scss`, `docs/layout.md`
+- **Tasks:**
+  - [ ] Create `kblog/components/NavLinks.tsx` with Home, Writeups, About and RSS (`index.xml`), an active state, and `data-no-popover="true"` on each link.
+    - Left sidebar order: title, search, nav, theme and reader toggles.
+    - Disable `explorer` and `recent-notes`, and remove their `quartz.ts` overrides.
+  - [ ] Create `kblog/components/WriteupList.tsx` to replace the default listing on the `writeups` folder page:
+    - one card per published writeup (title, date, module, difficulty, description, skills), newest first;
+    - client-side skill and tool filter chips that re-initialise on Quartz's `nav` event;
+    - without JS, all cards show.
+  - [ ] Reuse the same card on tag pages, and simplify breadcrumbs to `Home / Writeups / <post>`. The right sidebar shows the TOC only; drop backlinks, which would mostly read "No backlinks found".
+  - [ ] On mobile, the sidebar collapses to a menu with the same links.
+- **Acceptance:**
+  - `npm run verify` passes.
+  - `/writeups` lists every published post.
+  - Filtering by a skill shows only matching cards, including after navigating away and back.
+  - There is no folder tree anywhere, and keyboard-only navigation works.
+- **Difficulty:** medium — standard components, but Quartz layout overrides and the SPA lifecycle need care.
+- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

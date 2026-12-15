@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4, 5, 6. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5, 6, 7. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,28 +39,6 @@ Done: 1, 2, 3, 4, 5, 6. (run-session adds session numbers here; finished write-u
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 7: Navigation sidebar and `/writeups` listing
-- **Goal:** Replace the folder-tree sidebar with portfolio navigation, and add a writeups index that can be filtered.
-- **Inputs:** `quartz.config.yaml` (explorer, recent-notes, search, page-title, darkmode, reader-mode, breadcrumbs, backlinks, folder-page, tag-page, `layout`), `quartz.ts`, `kblog/components/`, `kblog/schema.ts`, `quartz/styles/custom.scss`, `docs/layout.md`
-- **Tasks:**
-  - [ ] Create `kblog/components/NavLinks.tsx` with Home, Writeups, About and RSS (`index.xml`), an active state, and `data-no-popover="true"` on each link.
-    - Left sidebar order: title, search, nav, theme and reader toggles.
-    - Disable `explorer` and `recent-notes`, and remove their `quartz.ts` overrides.
-  - [ ] Create `kblog/components/WriteupList.tsx` to replace the default listing on the `writeups` folder page:
-    - one card per published writeup (title, date, module, difficulty, description, skills), newest first;
-    - client-side skill and tool filter chips that re-initialise on Quartz's `nav` event;
-    - without JS, all cards show.
-  - [ ] Reuse the same card on tag pages, and simplify breadcrumbs to `Home / Writeups / <post>`. The right sidebar shows the TOC only; drop backlinks, which would mostly read "No backlinks found".
-  - [ ] On mobile, the sidebar collapses to a menu with the same links.
-- **Acceptance:**
-  - `npm run verify` passes.
-  - `/writeups` lists every published post.
-  - Filtering by a skill shows only matching cards, including after navigating away and back.
-  - There is no folder tree anywhere, and keyboard-only navigation works.
-- **Difficulty:** medium — standard components, but Quartz layout overrides and the SPA lifecycle need care.
-- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 8: Writeup page: info card, findings table, Mermaid
 - **Goal:** Make each writeup read like a professional mini-report: an info card built from frontmatter, a styled Findings & Remediation table, and themed Mermaid attack chains.
@@ -165,3 +143,9 @@ Done: 1, 2, 3, 4, 5, 6. (run-session adds session numbers here; finished write-u
   - Fonts self-hosted: `theme.fontOrigin: local`, woff2 (latin, variable) + OFL licences in `quartz/static/fonts/`, `@font-face` in `custom.scss` (JetBrains Mono for headings/code, Source Sans 3 for body). The `fonts` plugin is disabled: it loaded a second Google Fonts sheet and forced Schibsted Grotesk headings. No request goes to Google Fonts now.
   - The one effect is the homepage `.cursor.blink`, only under `prefers-reduced-motion: no-preference`; a global reduced-motion rule zeroes animations and transitions. Homepage remnants (`.terminal-intro`, `.badge`, `.progress-track`, `a.featured-writeup`) are restyled minimally and an `article span[style*="color"]` override fixes index.md's inline `#8a8a8a` (fails AA on light): Session 9 should drop both when it rewrites the homepage.
   - Sidebar links lose the internal-link tint and TOC links lose Quartz's opacity dimming (contrast). Screenshot tooling: a CDP script (Windows `node`, Chrome headless, emulated colour scheme/motion) was used; pages land mid-scroll on load in headless Chrome, also on the pre-session build (not caused by this theme).
+- **Session 7 (2026-12-15):** `applyKblog` is now async (`quartz.ts` awaits it) and calls `applyKblogLayout` (`kblog/layout.tsx`): it builds a second layout with `loadQuartzLayout()`, inserts `NavLinks` into every non-empty `left` just before the toolbar group, and swaps the `PageTypeDispatcher` in `config.plugins.emitters` for one using that layout. Add future layout slots there. `quartz.ts` keeps `export const layout` only because core's config-loader fallback imports it.
+  - Virtual pages (`writeups/index`, `tags/*`) render with the body of the plugin that generated them, so `FolderPage`/`TagPage` bodies are wrapped (`listBody`): `writeups/index` and tag pages show `WriteupList`; `tags/index` keeps the original body. Slugs are lowercase (`writeups/…`, `about`): compare lowercase.
+  - Config: `explorer`, `recent-notes` and `backlinks` disabled; search is out of the toolbar group (toolbar is now theme + reader toggles); breadcrumb root is "Home" (`Home / Writeups / <post>`). The mobile-only `spacer` stays. Right sidebar is TOC only.
+  - `NavLinks` (Home, Writeups, About, RSS; `data-no-popover`, RSS also `data-router-ignore`, `aria-current` on the active item) collapses behind a Menu button below 800px only once its script ran (no-JS keeps the links visible). The About link is dead until Session 9 creates `About.md` (slug `about`).
+  - `WriteupList` cards come from `schema.isWriteup(relativePath)`, newest `date` first; skill and tool chips are buttons (`aria-pressed`, AND across selected, count + clear + empty message), hidden until JS runs; they rebind on `nav`. Tag pages hide chips when only one writeup matches. Component CSS is layered, so link colours for `.kb-nav` and `.writeup-list` live in `custom.scss` (the unlayered global `a` rule wins otherwise). Inline scripts share one global scope under `tsc`: give each top-level function a unique name.
+  - Checked in headless Chrome: 4 cards; filter by skill, plus tool (0 and empty message), clear; filtering still works after SPA away and back with one toggle per click; mobile menu opens; tag page lists its writeup.

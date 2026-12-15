@@ -453,6 +453,40 @@ article figure figcaption {
   background-color: transparent;
 }
 
+// kblog navigation and writeup cards: the global `a` colour is unlayered, so these must be too
+.kb-nav .kb-nav-link {
+  color: var(--darkgray);
+
+  &:hover,
+  &.active {
+    color: var(--secondary);
+  }
+}
+
+.writeup-list {
+  .wl-card a.internal {
+    background-color: transparent;
+  }
+
+  .wl-title a {
+    color: var(--dark);
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+
+  .wl-skills a.tag-link {
+    font-family: var(--codeFont);
+    font-size: var(--kb-tiny);
+    color: var(--gray);
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
+}
+
 .sidebar a.internal.tag-link {
   font-family: var(--codeFont);
   font-size: var(--kb-tiny);

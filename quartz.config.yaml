@@ -141,7 +141,7 @@ plugins:
   - source: github:quartz-community/tag-page
     enabled: true
   - source: github:quartz-community/explorer
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 50
@@ -155,11 +155,8 @@ plugins:
     layout:
       position: left
       priority: 20
-      group: toolbar
-      groupOptions:
-        grow: true
   - source: github:quartz-community/backlinks
-    enabled: true
+    enabled: false
     layout:
       position: right
       priority: 50
@@ -199,7 +196,7 @@ plugins:
     enabled: true
     options:
       spacerSymbol: "/"
-      rootName: "~"
+      rootName: "Home"
     layout:
       position: beforeBody
       priority: 5
@@ -230,7 +227,7 @@ plugins:
         My LinkedIn: https://www.linkedin.com/in/kennuchallenger/
         My GitHub: https://github.com/KennuC
   - source: github:quartz-community/recent-notes
-    enabled: true
+    enabled: false
     options:
       title: Recent Writeups
       limit: 5
