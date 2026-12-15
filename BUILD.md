@@ -44,14 +44,14 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. (run-session adds session numbers here; fin
 - **Goal:** Harden the deploy workflow, document the new workflow, and launch `revamp` to the live site once the user says go.
 - **Inputs:** `.github/workflows/deploy.yml`, `.github/workflows/ci.yaml`, `.github/dependabot.yml`, `.node-version`, `package.json`, `README.md`, `AGENTS.md`, `publish.bat`, `serve.bat`, `quartz.lock.json`
 - **Tasks:**
-  - [ ] Update `deploy.yml`:
+  - [x] Update `deploy.yml`:
     - take the Node version from `.node-version`;
     - cache npm and `.quartz/plugins`, as upstream `ci.yaml` does;
     - run `npm run check` and the validator before `quartz build`;
     - add the local-plugin link step if Session 3 used that fallback.
-  - [ ] Ask the user whether to keep Dependabot, limited to GitHub Actions (Quartz updates come via `npx quartz upgrade`), or remove it. Leave the guarded upstream workflows alone.
-  - [ ] Write `README.md`: what the site is, `npm run dev`, `npm run publish`, how to write a post (template, frontmatter, HTB rules), and how to upgrade Quartz. Bring `AGENTS.md` up to date.
-  - [ ] CI rehearsal: clean clone → `npm ci` → `npx quartz plugin install` → `npm run verify`.
+  - [x] Ask the user whether to keep Dependabot, limited to GitHub Actions (Quartz updates come via `npx quartz upgrade`), or remove it. Leave the guarded upstream workflows alone.
+  - [x] Write `README.md`: what the site is, `npm run dev`, `npm run publish`, how to write a post (template, frontmatter, HTB rules), and how to upgrade Quartz. Bring `AGENTS.md` up to date.
+  - [x] CI rehearsal: clean clone → `npm ci` → `npx quartz plugin install` → `npm run verify`.
   - [ ] Launch, only after the user says go: merge `revamp` into `v5`, push, and watch the Pages deploy. Then check home, `/writeups`, a post, About, RSS, 404 and both themes on the live site.
 - **Acceptance:**
   - The clean-clone build passes.
@@ -96,3 +96,4 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. (run-session adds session numbers here; fin
   - `ImageLoading` is now async and writes real `width`/`height` from the image files (sharp, indexed by slugified file name) instead of Quartz's `"auto"`; `custom.scss` adds `img { height: auto }`. Writeup `Card` takes `level` (2 on `/writeups`, so no h1→h3 skip). Light-mode contrast fixes: footer `opacity: 1`, info-card chips on `--light`. Toolbar toggles have a 24px minimum target.
   - Lighthouse (mobile, local static server, Chrome 158, dark / light): home 99/100/100/100 and 99/100/100/100; writeup (Footprinting) 97/100/100/100 and 97/100/100/100 (perf/a11y/best-practices/SEO); `/writeups` and About 99/100/100/100 in both. 404 only fails locally because it uses absolute `/kblog/` paths on a root server. Lighthouse lives outside the repo (temp folder); not a project dependency.
   - Meta descriptions already came from `description`; sitemap/RSS list only built pages (drafts never reach `content/`), though RSS includes tag pages. About has no `description` (its snippet reads "About I'm Kennu…"): add one in the vault if wanted. OG cards fetch their fonts from Google at build time (cached in `.quartz-cache`); CI needs network for that.
+- **Session 11 (2026-12-15, partial; launch pending the user's go):** `deploy.yml` now uses `.node-version`, npm cache, a `.quartz/plugins` cache, `npm run check` and `npm run validate` before `quartz build`, and a `pages` concurrency group (no local-plugin step needed). `dependabot.yml` is GitHub Actions only (the user chose to keep it). `README.md` was empty and is now written; `AGENTS.md` has a Deploy section. Committed as `0849aa2` on `revamp`. Clean-clone rehearsal (`npm ci`, plugin install, `npm run verify`, Linux node) passed. Remaining: merge `revamp` into `v5`, push and watch the deploy, only after the user says go; then check home, `/writeups`, a post, About, RSS (removed in `a124b90`, so expect 404), 404 and both themes, and that old `/writeups/htb-academy-…` URLs resolve. Then tick Session 11 and archive it.
