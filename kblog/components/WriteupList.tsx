@@ -43,7 +43,16 @@ function Chip({ kind, value }: { kind: "skill" | "tool"; value: string }) {
   )
 }
 
-export function Card({ page, from }: { page: QuartzPluginData; from: FullSlug }) {
+export function Card({
+  page,
+  from,
+  level = 3,
+}: {
+  page: QuartzPluginData
+  from: FullSlug
+  level?: 2 | 3
+}) {
+  const Heading = `h${level}` as "h2" | "h3"
   const f = fm(page)
   const skills = strings(f.tags)
   const tools = strings(f.tools)
@@ -58,11 +67,11 @@ export function Card({ page, from }: { page: QuartzPluginData; from: FullSlug })
           </span>
         ) : null}
       </p>
-      <h3 class="wl-title">
+      <Heading class="wl-title">
         <a href={resolveRelative(from, page.slug!)} class="internal">
           {String(f.title)}
         </a>
-      </h3>
+      </Heading>
       {f.description ? <p class="wl-desc">{String(f.description)}</p> : null}
       <ul class="wl-skills" aria-label="Skills">
         {skills.map((s) => (
@@ -94,7 +103,7 @@ export const WriteupList: QuartzComponent = ({ fileData, allFiles, tag }: Quartz
   const tools = sortedUnique(pages.flatMap((p) => strings(fm(p).tools)))
 
   return (
-    <div class="writeup-list">
+    <div class="writeup-list" role="main">
       {pages.length > 1 && (skills.length > 0 || tools.length > 0) ? (
         <div class="wl-filters" hidden>
           {skills.length > 0 ? (
@@ -126,7 +135,7 @@ export const WriteupList: QuartzComponent = ({ fileData, allFiles, tag }: Quartz
       ) : (
         <ul class="wl-cards">
           {pages.map((p) => (
-            <Card page={p} from={from} />
+            <Card page={p} from={from} level={2} />
           ))}
         </ul>
       )}

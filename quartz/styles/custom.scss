@@ -537,10 +537,17 @@ footer {
   font-family: var(--codeFont);
   font-size: var(--kb-small);
   color: var(--gray);
+  // the footer plugin dims it to 0.7, which drops its links to ~3:1 in light mode
+  opacity: 1;
 
   ul {
     gap: 1.25rem;
   }
+}
+
+// info-card chips: the global internal-link tint would sit under the accent text (4.4:1)
+.wc-list a.internal {
+  background-color: var(--light);
 }
 
 // ============================================================================
@@ -561,4 +568,20 @@ footer {
   50% {
     opacity: 0;
   }
+}
+
+// ============================================================================
+// Accessibility and layout stability
+// ============================================================================
+// Images carry width/height attributes (kblog/transformers/image-loading.ts) so the page does
+// not shift while they load; CSS keeps them in proportion.
+img {
+  height: auto;
+}
+
+// Touch targets: at least 24x24 CSS px (WCAG 2.5.8), including the toolbar toggles.
+.darkmode,
+.readermode {
+  min-width: 24px;
+  min-height: 24px;
 }

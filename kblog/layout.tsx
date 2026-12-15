@@ -1,10 +1,12 @@
 import { QuartzConfig } from "../quartz/cfg"
+import { cloneElement, type VNode } from "preact"
 import { QuartzComponent, QuartzComponentProps } from "../quartz/components/types"
 import { loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import { PageTypeDispatcher } from "../quartz/plugins/pageTypes/dispatcher"
 import { concatenateResources } from "../quartz/util/resources"
 import Hero from "./components/Hero"
 import HomeWriteups from "./components/HomeWriteups"
+import { wrapNotFound } from "./components/NotFound"
 import NavLinks from "./components/NavLinks"
 import WriteupCard from "./components/WriteupCard"
 import { WriteupList } from "./components/WriteupList"
@@ -51,6 +53,8 @@ export async function applyKblogLayout(config: QuartzConfig): Promise<void> {
   for (const pt of config.plugins.pageTypes ?? []) {
     if (pt.name === "FolderPage") pt.body = listBody(pt.body, "folder")
     if (pt.name === "TagPage") pt.body = listBody(pt.body, "tag")
+    if (pt.name === "404") pt.body = wrapNotFound(pt.body)
+    pt.body = withMainLandmark(pt.body)
   }
 }
 
@@ -79,4 +83,45 @@ function listBody(
     cached = Body
     return Body
   }
+}
+
+/**
+ * The frames are core and render no <main>. Every body renders an <article> that must stay a
+ * direct child of `.center` (base.scss grid-area), so the landmark goes on it as role="main".
+ * WriteupList (the `writeups` and tag pages) has no article and sets role="main" itself.
+ */
+function withMainLandmark(
+  original: (opts: undefined) => QuartzComponent,
+): (opts: undefined) => QuartzComponent {
+  let cached: QuartzComponent | undefined
+  return (opts) => {
+    if (cached) return cached
+    const Original = original(opts)
+    const Body: QuartzComponent = (props: QuartzComponentProps) => {
+      const node = Original(props) as VNode | null
+      if (!node || typeof node !== "object") return node
+      const isArticle = node.type === "article"
+      return isArticle ? cloneElement(node, { role: "main" }) : markMain(node)
+    }
+    Body.displayName = "KblogMain"
+    Body.css = Original.css
+    Body.beforeDOMLoaded = Original.beforeDOMLoaded
+    Body.afterDOMLoaded = Original.afterDOMLoaded
+    cached = Body
+    return Body
+  }
+}
+
+// Wrapper bodies (404) put the article inside a div: find it and mark it.
+function markMain(node: VNode): VNode {
+  const kids = (node.props as { children?: unknown }).children
+  if (kids === undefined) return node
+  const mark = (c: unknown): unknown =>
+    c && typeof c === "object" && "type" in c
+      ? (c as VNode).type === "article"
+        ? cloneElement(c as VNode, { role: "main" })
+        : markMain(c as VNode)
+      : c
+  const children = Array.isArray(kids) ? kids.map(mark) : mark(kids)
+  return cloneElement(node, {}, ...(Array.isArray(children) ? children : [children]))
 }
