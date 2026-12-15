@@ -1,0 +1,39 @@
+// Terminal-style 404 (kblog/components/NotFound.tsx). Theme variables only.
+.kb-404 {
+  max-width: 36rem;
+  margin: 3rem auto;
+  padding: 1rem 1.25rem;
+  background: var(--kb-surface);
+  border: 1px solid var(--lightgray);
+  border-radius: var(--kb-radius);
+  font-family: var(--codeFont);
+  font-size: var(--kb-small);
+  line-height: 1.8;
+  color: var(--darkgray);
+
+  p {
+    margin: 0;
+  }
+
+  .kb-404-prompt {
+    color: var(--secondary);
+  }
+
+  article h1 {
+    margin: 0.25rem 0;
+    font-size: var(--kb-title);
+    color: var(--dark);
+  }
+
+  article a {
+    display: inline-block;
+    margin: 0.25rem 0 0.5rem;
+    color: var(--secondary);
+    text-decoration: underline;
+
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+  }
+}

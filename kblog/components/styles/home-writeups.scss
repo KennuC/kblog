@@ -1,0 +1,17 @@
+// Featured and latest writeups on the homepage (kblog/components/HomeWriteups.tsx).
+.kb-home {
+  margin-top: 2rem;
+
+  .kb-home-section {
+    margin-bottom: 2rem;
+
+    h2 {
+      margin-top: 0;
+    }
+  }
+
+  .kb-home-more {
+    font-family: var(--codeFont);
+    font-size: var(--kb-small);
+  }
+}

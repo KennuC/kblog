@@ -1,26 +1,7 @@
 import { loadQuartzConfig, loadQuartzLayout } from "./quartz/plugins/loader/config-loader"
-import * as ExternalPlugin from "./.quartz/plugins";
+import { applyKblog } from "./kblog"
 
-ExternalPlugin.RecentNotes({
-  title: "Recent Writeups",
-  limit: 5,
-  showTags: true,
-  linkToMore: false,
-  hideTagPages: true,
-  hideFolderPages: true,
-  filter: (f) => f.slug !== "404" && f.frontmatter?.title !== "Not Found",
-});
-
-ExternalPlugin.Explorer({
-  folderDefaultState: "open",
-  folderClickBehavior: "link",
-  useSavedState: true,
-  filterFn: (node) =>
-    node.slugSegment !== "404" &&
-    node.slugSegment !== "assets" &&
-    node.slugSegment !== "tags",
-});
-
-const config = await loadQuartzConfig()
+const config = await applyKblog(await loadQuartzConfig())
 export default config
+// Unused by the build (core imports it only as a fallback); kept so the types resolve.
 export const layout = await loadQuartzLayout()

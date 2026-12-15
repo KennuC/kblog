@@ -1,0 +1,63 @@
+// Homepage terminal hero (kblog/components/Hero.tsx). Theme variables only.
+.kb-hero {
+  margin: 0 0 1.5rem;
+
+  .kb-hero-name {
+    margin: 0 0 1rem;
+  }
+
+  .kb-term {
+    padding: 1rem 1.25rem;
+    background: var(--kb-surface);
+    border: 1px solid var(--lightgray);
+    border-radius: var(--kb-radius);
+    font-family: var(--codeFont);
+    font-size: var(--kb-small);
+    line-height: 1.8;
+    color: var(--dark);
+    overflow-x: auto;
+
+    p {
+      margin: 0;
+    }
+
+    .kb-prompt,
+    .kb-path,
+    .cursor {
+      color: var(--secondary);
+    }
+
+    .kb-sep,
+    .kb-out {
+      color: var(--darkgray);
+    }
+  }
+
+  .kb-hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: inline-block;
+      padding: 0.25rem 0.8rem;
+      border: 1px solid var(--lightgray);
+      border-radius: 999px;
+      background: var(--kb-surface);
+      font-family: var(--codeFont);
+      font-size: var(--kb-small);
+
+      &:hover {
+        border-color: var(--secondary);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--secondary);
+        outline-offset: 2px;
+      }
+    }
+  }
+}

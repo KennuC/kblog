@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
 configuration:
-  pageTitle: "Kennu | Pentest Blog"
+  pageTitle: "Kennu | Offensive Security Portfolio"
   pageTitleSuffix: ""
   enableSPA: true
   enablePopovers: true
@@ -13,33 +13,35 @@ configuration:
     - templates
     - .obsidian
   theme:
-    fontOrigin: googleFonts
-    cdnCaching: true
+    # fonts are self-hosted: woff2 files in quartz/static/fonts, @font-face in custom.scss
+    fontOrigin: local
+    cdnCaching: false
     typography:
       header: JetBrains Mono
-      body: Source Sans Pro
-      code: IBM Plex Mono
+      body: Source Sans 3
+      code: JetBrains Mono
+    # every text colour here (and the --kb-* tokens in custom.scss) is >= 4.5:1 on `light`
     colors:
       lightMode:
-        light: "#161618"
-        lightgray: "#393639"
-        gray: "#646464"
-        darkgray: "#d4d4d4"
-        dark: "#ebebec"
-        secondary: "#39ff14"
-        tertiary: "#00ff00"
-        highlight: rgba(57, 255, 20, 0.15)
-        textHighlight: "#39ff1488"
+        light: "#fbfbf8"
+        lightgray: "#dfe3de"
+        gray: "#5b6661"
+        darkgray: "#27302c"
+        dark: "#101714"
+        secondary: "#1d7550"
+        tertiary: "#0f5537"
+        highlight: rgba(29, 117, 80, 0.1)
+        textHighlight: rgba(240, 196, 50, 0.45)
       darkMode:
-        light: "#161618"
-        lightgray: "#393639"
-        gray: "#646464"
-        darkgray: "#d4d4d4"
-        dark: "#ebebec"
-        secondary: "#39ff14"
-        tertiary: "#00ff00"
-        highlight: rgba(57, 255, 20, 0.15)
-        textHighlight: "#39ff1488"
+        light: "#0f1214"
+        lightgray: "#283035"
+        gray: "#949ea4"
+        darkgray: "#d3d9dc"
+        dark: "#eef1f2"
+        secondary: "#5ccf9b"
+        tertiary: "#9fe3c4"
+        highlight: rgba(92, 207, 155, 0.12)
+        textHighlight: rgba(227, 179, 65, 0.32)
 plugins:
   - source: github:quartz-community/created-modified-date
     enabled: true
@@ -54,9 +56,10 @@ plugins:
     enabled: true
     options:
       theme:
-        light: dracula
-        dark: dracula
+        light: github-light-default
+        dark: github-dark-default
       keepBackground: false
+      clipboard: false
     order: 20
   - source: github:quartz-community/obsidian-flavored-markdown
     enabled: true
@@ -69,6 +72,8 @@ plugins:
     order: 40
   - source: github:quartz-community/table-of-contents
     enabled: true
+    options:
+      minEntries: 2 # no TOC under 3 headings
     order: 50
     layout:
       position: right
@@ -99,7 +104,7 @@ plugins:
     enabled: false
     order: 92
   - source: github:quartz-community/fonts
-    enabled: true
+    enabled: false
   - source: github:quartz-community/remove-draft
     enabled: true
   - source: github:quartz-community/explicit-publish
@@ -122,13 +127,13 @@ plugins:
     enabled: true
     options:
       enableSiteMap: true
-      enableRSS: true
+      enableRSS: false
   - source: github:quartz-community/favicon
     enabled: true
   - source: github:quartz-community/og-image
     enabled: true
   - source: github:quartz-community/cname
-    enabled: true
+    enabled: false
   - source: github:quartz-community/canvas-page
     enabled: true
   - source: github:quartz-community/content-page
@@ -138,7 +143,7 @@ plugins:
   - source: github:quartz-community/tag-page
     enabled: true
   - source: github:quartz-community/explorer
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 50
@@ -152,11 +157,8 @@ plugins:
     layout:
       position: left
       priority: 20
-      group: toolbar
-      groupOptions:
-        grow: true
   - source: github:quartz-community/backlinks
-    enabled: true
+    enabled: false
     layout:
       position: right
       priority: 50
@@ -165,11 +167,13 @@ plugins:
     layout:
       position: beforeBody
       priority: 10
+      condition: not-index
   - source: github:quartz-community/content-meta
     enabled: true
     layout:
       position: beforeBody
       priority: 20
+      condition: not-writeup-or-home
   - source: github:quartz-community/tag-list
     enabled: false
     layout:
@@ -181,7 +185,7 @@ plugins:
       position: left
       priority: 10
   - source: github:quartz-community/darkmode
-    enabled: false
+    enabled: true
     layout:
       position: left
       priority: 30
@@ -196,7 +200,7 @@ plugins:
     enabled: true
     options:
       spacerSymbol: "/"
-      rootName: "~"
+      rootName: "Home"
     layout:
       position: beforeBody
       priority: 5
@@ -227,7 +231,7 @@ plugins:
         My LinkedIn: https://www.linkedin.com/in/kennuchallenger/
         My GitHub: https://github.com/KennuC
   - source: github:quartz-community/recent-notes
-    enabled: true
+    enabled: false
     options:
       title: Recent Writeups
       limit: 5
@@ -259,7 +263,7 @@ plugins:
         - tags
         - aliases
       excludedProperties: []
-      hidePropertiesView: false
+      hidePropertiesView: true # the writeup card replaces the Properties block
       delimiters: ---
       language: yaml
     order: 5

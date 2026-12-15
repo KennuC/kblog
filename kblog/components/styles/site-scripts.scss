@@ -1,0 +1,131 @@
+// Styles for the behaviour SiteScripts adds: figures, the lightbox and the code copy label.
+// Component CSS lands in the `quartz-base` layer, so quartz/styles/custom.scss can override it.
+
+// ---------------------------------------------------------------------------
+// Figures (kblog/transformers/figure-captions.ts)
+// ---------------------------------------------------------------------------
+article figure {
+  margin: 1.5em 0;
+  text-align: center;
+
+  img {
+    margin: 0 auto;
+  }
+
+  figcaption {
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    font-style: italic;
+    color: var(--darkgray);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Lightbox (scripts/lightbox.inline.ts)
+// ---------------------------------------------------------------------------
+article img[role="button"] {
+  cursor: zoom-in;
+}
+
+article img[role="button"]:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: var(--kb-overlay);
+  backdrop-filter: blur(2px);
+  cursor: zoom-out;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--gray);
+  border-radius: 6px;
+  background: var(--kb-surface);
+  color: var(--dark);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--secondary);
+    color: var(--secondary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+}
+
+.lightbox-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+}
+
+.lightbox-image {
+  max-width: 95vw;
+  max-height: 88vh;
+  object-fit: contain;
+  border: 1px solid var(--lightgray);
+  border-radius: 6px;
+  box-shadow: var(--kb-shadow);
+}
+
+.lightbox-frame figcaption {
+  font-family: var(--codeFont, monospace);
+  font-size: 0.8em;
+  color: var(--darkgray);
+}
+
+body.lightbox-open {
+  overflow: hidden;
+}
+
+// ---------------------------------------------------------------------------
+// Code language label and copy button (scripts/code-label.inline.ts)
+// ---------------------------------------------------------------------------
+pre {
+  position: relative;
+}
+
+.code-lang-label {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  padding: 0.1rem 0.35rem;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--codeFont, monospace);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  color: var(--gray);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+}
