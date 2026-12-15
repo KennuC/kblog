@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -40,27 +40,6 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. (run-session adds session numbers here; fin
 
 ---
 
-### Session 11: CI, docs and launch
-- **Goal:** Harden the deploy workflow, document the new workflow, and launch `revamp` to the live site once the user says go.
-- **Inputs:** `.github/workflows/deploy.yml`, `.github/workflows/ci.yaml`, `.github/dependabot.yml`, `.node-version`, `package.json`, `README.md`, `AGENTS.md`, `publish.bat`, `serve.bat`, `quartz.lock.json`
-- **Tasks:**
-  - [x] Update `deploy.yml`:
-    - take the Node version from `.node-version`;
-    - cache npm and `.quartz/plugins`, as upstream `ci.yaml` does;
-    - run `npm run check` and the validator before `quartz build`;
-    - add the local-plugin link step if Session 3 used that fallback.
-  - [x] Ask the user whether to keep Dependabot, limited to GitHub Actions (Quartz updates come via `npx quartz upgrade`), or remove it. Leave the guarded upstream workflows alone.
-  - [x] Write `README.md`: what the site is, `npm run dev`, `npm run publish`, how to write a post (template, frontmatter, HTB rules), and how to upgrade Quartz. Bring `AGENTS.md` up to date.
-  - [x] CI rehearsal: clean clone → `npm ci` → `npx quartz plugin install` → `npm run verify`.
-  - [ ] Launch, only after the user says go: merge `revamp` into `v5`, push, and watch the Pages deploy. Then check home, `/writeups`, a post, About, RSS, 404 and both themes on the live site.
-- **Acceptance:**
-  - The clean-clone build passes.
-  - After launch, the deploy is green and https://kennuc.github.io/kblog/ serves the new site.
-  - Old post URLs (`/writeups/htb-academy-…`) still resolve.
-- **Difficulty:** medium — routine CI work; the launch is outward-facing and needs the user's go-ahead.
-- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
-
 ## Decisions and changes
 - **Carried over from Sessions 1-3 (full text in `docs/build-history.md`):** `package.json` scripts `sync`/`dev`/`publish`/`verify` must survive any upstream restore; `publish` commits only `content/`; the live site gets no new posts until Session 11 merges `revamp` into `v5`; no local plugin exists, so CI needs no link step (CI does need network for plugin installs and OG fonts); local builds warn "couldn't find git repository" (dates come from the filesystem).
 - **Session 4 (2026-12-15):** `kblog/schema.ts` is the one frontmatter definition (`pageFields`, `writeupFields`, `isWriteup(rel)`, types `WriteupFrontmatter`/`PageFrontmatter`); pages under `Writeups/` (not its `index.md`) need all writeup fields, others only `title`. `scripts/validate-content.ts` (`validatePage`, `validateDir`; `npm run validate [dir]`, default `content/`) also checks `HTB{`, `TODO(`, and `Question N` headings or whole-bold lines (outside code fences). It reports `file:line: message`; `verify` runs it between check and build; `syncContent` runs it on every non-draft page and aborts on any error.
@@ -96,4 +75,5 @@ Done: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. (run-session adds session numbers here; fin
   - `ImageLoading` is now async and writes real `width`/`height` from the image files (sharp, indexed by slugified file name) instead of Quartz's `"auto"`; `custom.scss` adds `img { height: auto }`. Writeup `Card` takes `level` (2 on `/writeups`, so no h1→h3 skip). Light-mode contrast fixes: footer `opacity: 1`, info-card chips on `--light`. Toolbar toggles have a 24px minimum target.
   - Lighthouse (mobile, local static server, Chrome 158, dark / light): home 99/100/100/100 and 99/100/100/100; writeup (Footprinting) 97/100/100/100 and 97/100/100/100 (perf/a11y/best-practices/SEO); `/writeups` and About 99/100/100/100 in both. 404 only fails locally because it uses absolute `/kblog/` paths on a root server. Lighthouse lives outside the repo (temp folder); not a project dependency.
   - Meta descriptions already came from `description`; sitemap/RSS list only built pages (drafts never reach `content/`), though RSS includes tag pages. About has no `description` (its snippet reads "About I'm Kennu…"): add one in the vault if wanted. OG cards fetch their fonts from Google at build time (cached in `.quartz-cache`); CI needs network for that.
-- **Session 11 (2026-12-15, partial; launch pending the user's go):** `deploy.yml` now uses `.node-version`, npm cache, a `.quartz/plugins` cache, `npm run check` and `npm run validate` before `quartz build`, and a `pages` concurrency group (no local-plugin step needed). `dependabot.yml` is GitHub Actions only (the user chose to keep it). `README.md` was empty and is now written; `AGENTS.md` has a Deploy section. Committed as `0849aa2` on `revamp`. Clean-clone rehearsal (`npm ci`, plugin install, `npm run verify`, Linux node) passed. Remaining: merge `revamp` into `v5`, push and watch the deploy, only after the user says go; then check home, `/writeups`, a post, About, RSS (removed in `a124b90`, so expect 404), 404 and both themes, and that old `/writeups/htb-academy-…` URLs resolve. Then tick Session 11 and archive it.
+- **Session 11 (2026-12-15):** `deploy.yml` now uses `.node-version`, npm cache, a `.quartz/plugins` cache, `npm run check` and `npm run validate` before `quartz build`, and a `pages` concurrency group (no local-plugin step needed). `dependabot.yml` is GitHub Actions only (the user chose to keep it). `README.md` was empty and is now written; `AGENTS.md` has a Deploy section. Committed as `0849aa2` on `revamp`. Clean-clone rehearsal (`npm ci`, plugin install, `npm run verify`, Linux node) passed. Remaining: merge `revamp` into `v5`, push and watch the deploy, only after the user says go; then check home, `/writeups`, a post, About, RSS (removed in `a124b90`, so expect 404), 404 and both themes, and that old `/writeups/htb-academy-…` URLs resolve. Then tick Session 11 and archive it.
+  - Launched: `revamp` merged into `v5` (`a99107c`), pushed with Windows git (`cmd.exe /c "git push"`; WSL git has no credentials), Pages deploy green. Live: home, About 200; `/writeups` 301 to its slash form; unknown page 404; old post URLs resolve in lowercase (`/writeups/htb-academy-footprinting`); RSS 404 as intended. Not checked live: both themes visually.

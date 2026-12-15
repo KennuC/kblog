@@ -295,3 +295,24 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
   - Lightbox: article images not inside links get `role="button"`, `tabindex=0`; dialog with a close button, Esc/click close, Tab trapped, focus returns, closes on `prenav`. Code label is a `<button class="code-lang-label">` that copies; the syntax-highlighting plugin's button is off (`clipboard: false` in `quartz.config.yaml`); mermaid blocks are skipped.
   - Transformers appended after the yaml plugins: `FigureCaptions` (image(s) + italic-only line, same or next paragraph, splits surrounding text into its own `<p>`; fills empty alt; tests in `kblog/transformers/figure-captions.test.ts`, run by `npm run test`) and `ImageLoading` (first image `fetchpriority=high`, rest `loading=lazy`, all `decoding=async`). Global `em { display: block }` is gone.
   - Popover sidebar filter is gone with the core restore: sidebar links show popovers again until Session 7 adds `data-no-popover="true"`. Uncaptioned images (post banners, a few screenshots) still have empty alt: Session 5 content.
+
+### Session 11: CI, docs and launch
+- **Goal:** Harden the deploy workflow, document the new workflow, and launch `revamp` to the live site once the user says go.
+- **Inputs:** `.github/workflows/deploy.yml`, `.github/workflows/ci.yaml`, `.github/dependabot.yml`, `.node-version`, `package.json`, `README.md`, `AGENTS.md`, `publish.bat`, `serve.bat`, `quartz.lock.json`
+- **Tasks:**
+  - [x] Update `deploy.yml`:
+    - take the Node version from `.node-version`;
+    - cache npm and `.quartz/plugins`, as upstream `ci.yaml` does;
+    - run `npm run check` and the validator before `quartz build`;
+    - add the local-plugin link step if Session 3 used that fallback.
+  - [x] Ask the user whether to keep Dependabot, limited to GitHub Actions (Quartz updates come via `npx quartz upgrade`), or remove it. Leave the guarded upstream workflows alone.
+  - [x] Write `README.md`: what the site is, `npm run dev`, `npm run publish`, how to write a post (template, frontmatter, HTB rules), and how to upgrade Quartz. Bring `AGENTS.md` up to date.
+  - [x] CI rehearsal: clean clone → `npm ci` → `npx quartz plugin install` → `npm run verify`.
+  - [x] Launch, only after the user says go: merge `revamp` into `v5`, push, and watch the Pages deploy. Then check home, `/writeups`, a post, About, RSS, 404 and both themes on the live site.
+- **Acceptance:**
+  - The clean-clone build passes.
+  - After launch, the deploy is green and https://kennuc.github.io/kblog/ serves the new site.
+  - Old post URLs (`/writeups/htb-academy-…`) still resolve.
+- **Difficulty:** medium — routine CI work; the launch is outward-facing and needs the user's go-ahead.
+- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]
