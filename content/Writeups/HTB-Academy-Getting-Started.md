@@ -2,6 +2,12 @@
 title: "HTB Academy: Getting Started"
 date: 2026-07-01
 draft: false
+description: "GetSimple CMS default credentials to RCE, then root through a sudo misconfiguration."
+module: "Getting Started"
+tier: 0
+difficulty: Fundamental
+tags: [web-enumeration, remote-code-execution, linux-privilege-escalation]
+tools: [nmap, gobuster, whatweb, searchsploit, curl, netcat, LinEnum]
 ---
 > [!NOTE]
 > The IPs shown may vary throughout as I write this blog across multiple sessions

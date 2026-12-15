@@ -1,7 +1,7 @@
 # BUILD.md — kblog revamp plan
 
 Revamp Kennu's Quartz v5 pentest blog (https://kennuc.github.io/kblog/) into a portfolio-first site: refined terminal look, HTB Academy methodology writeups, safe vault-to-repo publishing. Decisions come from the user's answers on 2026-12-11; audit, research and answers are in `docs/build-history.md`.
-Done: 1, 2, 3. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
+Done: 1, 2, 3, 4. (run-session adds session numbers here; finished write-ups move to docs/build-history.md)
 
 ## Key decisions
 - **Framework and boundaries:** stay on Quartz v5. Customise only through `quartz.config.yaml`, `quartz.ts`, `quartz/styles/custom.scss`, `quartz/static/` and a new in-repo `kblog/` folder loaded from `quartz.ts`. Every other Quartz core file goes back to upstream `9cf87ff`, so `npx quartz upgrade` stays clean.
@@ -39,36 +39,6 @@ Done: 1, 2, 3. (run-session adds session numbers here; finished write-ups move t
 | 11 | CI, docs and launch | sonnet | medium |
 
 ---
-
-### Session 4: Content schema, validator and post template
-- **Goal:** Define writeup frontmatter once, enforce it and the HTB methodology rules both at sync time and in `verify`, and give the user a matching Obsidian template.
-- **Inputs:** `kblog/` (from Session 3), `scripts/sync-content.mjs`, `package.json`, vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/Writeups/*.md`, vault `/mnt/c/Users/Admin/Documents/OffSecDB/98 Templates/2 Blog.md`
-- **Tasks:**
-  - [ ] Create `kblog/schema.ts` with these fields and export their TS types (pages outside `Writeups/` need only `title`):
-    - `title`, `date`;
-    - `description`: one line, for cards and SEO;
-    - `module`, `tier` (0–IV), `difficulty` (Easy/Medium/Hard);
-    - `tags`: skills, in kebab-case;
-    - `tools`, `featured`, `draft`.
-  - [ ] Create `scripts/validate-content.ts`, run with `tsx`:
-    - schema errors;
-    - policy errors for `HTB{`, for headings or bold lines matching `Question \d+`, and for leftover `TODO(` markers;
-    - every error reported as file:line.
-
-    Sync refuses to publish invalid posts, and `verify` also validates `content/`.
-  - [ ] Template: show the user first, then write `2 Blog.md` once they agree. It contains:
-    - frontmatter;
-    - a placeholder callout ($RHOST/$LHOST);
-    - sections: TL;DR, Scope & objective, Attack chain (Mermaid flowchart), Walkthrough by phase, Findings & Remediation table (Severity | Finding | Impact | Recommendation), Issues & How I Solved Them.
-  - [ ] Vault edit (back up first, get the user's OK): add frontmatter to the 4 posts. Set Footprinting, Vulnerability Assessment and Web Information Gathering to `draft: true` until Session 5 rewrites them, then re-run the sync.
-  - [ ] Put fixtures in `scripts/fixtures/`: one valid post, and one that breaks each rule.
-- **Acceptance:**
-  - The validator passes the valid fixture and fails the bad one, with file:line for each rule.
-  - `npm run verify` passes.
-  - The backups exist and the template is in the vault.
-- **Difficulty:** medium — the rules are clear; the care goes into vault edits and keeping the validator strict but not noisy.
-- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
-- **Status:** [ ]
 
 ### Session 5: Rewrite existing posts as methodology writeups
 - **Goal:** Turn Footprinting, Vulnerability Assessment and Web Information Gathering into portfolio-grade methodology writeups that the user approves, and move Getting Started onto the new template.
@@ -222,3 +192,7 @@ Done: 1, 2, 3. (run-session adds session numbers here; finished write-ups move t
   - Lightbox: article images not inside links get `role="button"`, `tabindex=0`; dialog with a close button, Esc/click close, Tab trapped, focus returns, closes on `prenav`. Code label is a `<button class="code-lang-label">` that copies; the syntax-highlighting plugin's button is off (`clipboard: false` in `quartz.config.yaml`); mermaid blocks are skipped.
   - Transformers appended after the yaml plugins: `FigureCaptions` (image(s) + italic-only line, same or next paragraph, splits surrounding text into its own `<p>`; fills empty alt; tests in `kblog/transformers/figure-captions.test.ts`, run by `npm run test`) and `ImageLoading` (first image `fetchpriority=high`, rest `loading=lazy`, all `decoding=async`). Global `em { display: block }` is gone.
   - Popover sidebar filter is gone with the core restore: sidebar links show popovers again until Session 7 adds `data-no-popover="true"`. Uncaptioned images (post banners, a few screenshots) still have empty alt: Session 5 content.
+- **Session 4 (2026-12-15):** `kblog/schema.ts` is the one frontmatter definition (`pageFields`, `writeupFields`, `isWriteup(rel)`, types `WriteupFrontmatter`/`PageFrontmatter`); pages under `Writeups/` (not its `index.md`) need all writeup fields, others only `title`. `scripts/validate-content.ts` (`validatePage`, `validateDir`; `npm run validate [dir]`, default `content/`) also checks `HTB{`, `TODO(`, and `Question N` headings or whole-bold lines (outside code fences). It reports `file:line: message`; `verify` runs it between check and build; `syncContent` runs it on every non-draft page and aborts on any error.
+  - `difficulty` allows `Fundamental` as well as Easy/Medium/Hard, because HTB labels Getting Started that way. `tier` is `0`, `I`, `II`, `III` or `IV` (a bare YAML `0` is accepted). Unknown frontmatter keys are ignored.
+  - `sync`, `dev` and `publish` now run under `tsx` (they import the `.ts` validator); `tsconfig.json` includes `scripts/**/*.ts`. Tests: `scripts/validate-content.test.ts`, fixtures in `scripts/fixtures/Writeups/`.
+  - Vault edits (backups in `/home/wsl/kblog-vault-backup/2026-12-11/`): new `98 Templates/2 Blog.md`; frontmatter on the 4 posts. Footprinting, Vulnerability Assessment and Web Information Gathering are `draft: true` until Session 5, so `content/` holds only `index.md` and Getting Started. `index.md` still links to the Footprinting writeup, which is dead on `revamp` until then. Shells & Payloads was already a draft stub.

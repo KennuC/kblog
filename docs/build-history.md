@@ -132,3 +132,33 @@ Background for `BUILD.md`. Finished session write-ups are appended below by run-
 - **Difficulty:** hard — Quartz v5's loader internals are new and thinly documented, and the fallback changes CI.
 - **Model:** opus · **Effort:** high · **Escalation:** if it fails twice, rerun one tier up.
 - **Status:** [x]
+
+### Session 4: Content schema, validator and post template
+- **Goal:** Define writeup frontmatter once, enforce it and the HTB methodology rules both at sync time and in `verify`, and give the user a matching Obsidian template.
+- **Inputs:** `kblog/` (from Session 3), `scripts/sync-content.mjs`, `package.json`, vault `/mnt/c/Users/Admin/Documents/OffSecDB/Blog/Writeups/*.md`, vault `/mnt/c/Users/Admin/Documents/OffSecDB/98 Templates/2 Blog.md`
+- **Tasks:**
+  - [ ] Create `kblog/schema.ts` with these fields and export their TS types (pages outside `Writeups/` need only `title`):
+    - `title`, `date`;
+    - `description`: one line, for cards and SEO;
+    - `module`, `tier` (0–IV), `difficulty` (Easy/Medium/Hard);
+    - `tags`: skills, in kebab-case;
+    - `tools`, `featured`, `draft`.
+  - [ ] Create `scripts/validate-content.ts`, run with `tsx`:
+    - schema errors;
+    - policy errors for `HTB{`, for headings or bold lines matching `Question \d+`, and for leftover `TODO(` markers;
+    - every error reported as file:line.
+
+    Sync refuses to publish invalid posts, and `verify` also validates `content/`.
+  - [ ] Template: show the user first, then write `2 Blog.md` once they agree. It contains:
+    - frontmatter;
+    - a placeholder callout ($RHOST/$LHOST);
+    - sections: TL;DR, Scope & objective, Attack chain (Mermaid flowchart), Walkthrough by phase, Findings & Remediation table (Severity | Finding | Impact | Recommendation), Issues & How I Solved Them.
+  - [ ] Vault edit (back up first, get the user's OK): add frontmatter to the 4 posts. Set Footprinting, Vulnerability Assessment and Web Information Gathering to `draft: true` until Session 5 rewrites them, then re-run the sync.
+  - [ ] Put fixtures in `scripts/fixtures/`: one valid post, and one that breaks each rule.
+- **Acceptance:**
+  - The validator passes the valid fixture and fails the bad one, with file:line for each rule.
+  - `npm run verify` passes.
+  - The backups exist and the template is in the vault.
+- **Difficulty:** medium — the rules are clear; the care goes into vault edits and keeping the validator strict but not noisy.
+- **Model:** sonnet · **Effort:** medium · **Escalation:** if it fails twice, rerun one tier up.
+- **Status:** [x]

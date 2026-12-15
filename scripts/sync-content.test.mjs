@@ -31,7 +31,7 @@ function setup(t, files) {
   const root = path.join(base, "repo")
   const vault = path.join(base, "vault")
   fs.mkdirSync(root)
-  write(vault, { "index.md": "home\n", ...files })
+  write(vault, { "index.md": "---\ntitle: Home\n---\nhome\n", ...files })
   return { root, vault, content: path.join(root, "content") }
 }
 
@@ -89,7 +89,7 @@ test("a vault without index.md fails without touching content/", async (t) => {
 })
 
 test("refuses a content/ that is a link, or holds one", async (t) => {
-  const { root, vault, content } = setup(t, { "p.md": "p" })
+  const { root, vault, content } = setup(t, { "p.md": "---\ntitle: P\n---\np" })
   fs.symlinkSync(vault, content, "junction")
   await assert.rejects(syncContent({ root, vault }), /symlink or junction/)
 
@@ -105,4 +105,14 @@ test("refuses a vault that overlaps content/", async (t) => {
   write(content, { "index.md": "x" })
   await assert.rejects(syncContent({ root, vault: content }), /overlap/)
   await assert.rejects(syncContent({ root, vault: root }), /overlap/)
+})
+
+test("refuses to publish an invalid post, but ignores an invalid draft", async (t) => {
+  const { root, vault, content } = setup(t, {
+    "Writeups/draft.md": "---\ndraft: true\n---\nHTB{x}",
+  })
+  await syncContent({ root, vault })
+  write(vault, { "Writeups/bad.md": "---\ntitle: Bad\n---\nHTB{x}" })
+  await assert.rejects(syncContent({ root, vault }), /Writeups\/bad\.md:4: flag/)
+  assert.deepEqual(list(content), ["index.md"])
 })

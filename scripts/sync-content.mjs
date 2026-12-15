@@ -5,6 +5,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import sharp from "sharp"
 import { parse as parseYaml } from "yaml"
+import { validatePage } from "./validate-content.ts"
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 export const vaultPath = path.resolve(
@@ -171,8 +172,10 @@ export async function syncContent({ root = repoRoot, vault = vaultPath, cache = 
 
   for (const page of source.files.filter((f) => /\.md$/i.test(f))) {
     try {
-      const { head, body, draft } = splitPage(fs.readFileSync(path.join(vault, page), "utf8"), page)
+      const raw = fs.readFileSync(path.join(vault, page), "utf8")
+      const { head, body, draft } = splitPage(raw, page)
       if (draft) continue
+      errors.push(...validatePage(raw, page))
       const rewritten = rewritePage(body, page, files, images, errors, warnings)
       planned.set(page, Buffer.from(head + rewritten))
     } catch (err) {

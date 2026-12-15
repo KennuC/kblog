@@ -22,6 +22,7 @@
     "quartz/**/*.tsx",
     "kblog/**/*.ts",
     "kblog/**/*.tsx",
+    "scripts/**/*.ts",
     "*.ts",
     "*.tsx",
     "./package.json"
